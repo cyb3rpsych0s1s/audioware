@@ -1,4 +1,4 @@
-set windows-shell := ["powershell.exe", "-NoLogo", "-Command"]
+set shell := ["powershell.exe", "-NoLogo", "-Command"]
 set dotenv-load
 
 # default to steam default game dir
@@ -64,7 +64,7 @@ copy-pdb TO PROFILE='release':
 
 copy-redscript TO:
     @just copy-recurse '{{ join(redscript_repo_dir, "*") }}' '{{ join(TO, redscript_deploy_dir) }}'
-  
+
 # 📦 build Rust RED4Ext plugin
 build PROFILE='debug' FEATURES='':
     @if  ('{{PROFILE}}' -eq "debug")     { cargo build --features='{{FEATURES}}' } \
