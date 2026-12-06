@@ -163,6 +163,11 @@ impl Diagnostic {
 }
 
 pub(crate) static THREAD: OnceLock<Mutex<Option<JoinHandle<()>>>> = OnceLock::new();
+/// macOS, private loader: the `Initialization` exit listener that reports the bank loading never fires there, so the engine thread logs the
+/// report itself when it starts (set by `audioware_start`).
+#[cfg(target_os = "macos")]
+pub(crate) static REPORT_ON_START: std::sync::atomic::AtomicBool =
+    std::sync::atomic::AtomicBool::new(false);
 static LIFECYCLE: OnceLock<RwLock<Option<Sender<Lifecycle>>>> = OnceLock::new();
 static COMMAND: OnceLock<RwLock<Option<Sender<Command>>>> = OnceLock::new();
 static CALLBACKS: OnceLock<RwLock<Option<Sender<Callback>>>> = OnceLock::new();
@@ -209,6 +214,10 @@ pub fn spawn() -> Result<(), Error> {
                 let _ = DYNAMIC_EMITTERS.set(RwLock::new(Some(sde)));
                 let _ = OCCLUSIONS.set(RwLock::new(Some(so)));
                 lifecycle!("initialized channels");
+                #[cfg(target_os = "macos")]
+                if REPORT_ON_START.load(std::sync::atomic::Ordering::Acquire) {
+                    engine.report_initialization(false);
+                }
                 self::run(rl, rc, re, rds, rde, ro, engine);
             })?,
     )));
