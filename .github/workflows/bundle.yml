@@ -31,7 +31,7 @@ env:
 
 jobs:
   bundle:
-    runs-on: windows-2025
+    runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
         with:
