@@ -21,7 +21,7 @@ cpal = "0.18.1"
 crossbeam = { version = "0.8.4", features = ["crossbeam-channel"] }
 dashmap = { version = "6.2.1", features = ["inline", "rayon"] }
 either.workspace = true
-glam = { workspace = true, features = ["mint"] }
+glam = { workspace = true, features = ["mint-05"] }
 humantime.workspace = true
 kira.workspace = true
 mint = { version = "0.5.9" }
