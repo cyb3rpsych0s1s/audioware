@@ -23,7 +23,7 @@ glam = { version = "0.34.1" }
 humantime = "2.3"
 kira = { git = "https://github.com/Roms1383/kira", rev = "01d872aa8d4be7e14d4ee100c3ae4599ba8b09d8", features = ["serde"] }
 rayon = "1.11"
-red4ext-rs = { git = "https://github.com/jac3km4/red4ext-rs", rev = "1ea91e760c0626245449f21e184e9f860b943c48" }
+red4ext-rs = { git = "https://github.com/jac3km4/red4ext-rs", rev = "27a2fcfcdf1aae646b7be32107c62adf05d425ab" }
 serde = "1.0"
 snafu = "0.9"
 
