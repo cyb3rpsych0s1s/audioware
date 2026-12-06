@@ -28,6 +28,8 @@ env:
   BUILD-PROFILE: ${{ !inputs.release && 'debug' || 'release' }}
   BUILD-FEATURES: ${{ !inputs.release && 'hot-reload' || '' }}
   ARTIFACT-NAME: Audioware-windows-${{ inputs.tag }}${{ !inputs.release && '-DEV_ONLY' || '' }}
+  # MSVC 14.52+ (Visual Studio 2026) headers require Clang 22 or newer for bindgen.
+  LLVM_VERSION: "22.1.8"
 
 jobs:
   bundle:
@@ -40,6 +42,12 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc
+      - name: Install LLVM ${{ env.LLVM_VERSION }}
+        shell: pwsh
+        run: |
+          choco upgrade llvm --version=${{ env.LLVM_VERSION }} --allow-downgrade -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "LIBCLANG_PATH=C:\Program Files\LLVM\bin" >> $env:GITHUB_ENV
       - uses: Swatinem/rust-cache@v2
         with:
           key: release
