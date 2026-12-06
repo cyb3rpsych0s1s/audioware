@@ -4,7 +4,7 @@
 
 use red4ext_rs::{
     NativeRepr, RttiSystem, ScriptClass,
-    types::{CName, EntityId, GameEngine, GameInstance, Ref},
+    types::{CName, EntityId, GameEngine, GameInstance, NativeGameInstance, Ref},
 };
 
 mod audio_system;
@@ -54,7 +54,7 @@ pub use world_transform::*;
 
 use crate::{
     AsNativeEntitySystem, AsNativeSubSystem, DynamicEntitySystem, StaticEntitySystem,
-    WorldStateSystem,
+    WorldStateSystem, utils::fails,
 };
 
 pub trait AsGameInstance {
@@ -86,8 +86,9 @@ impl AsGameInstance for GameInstance {
     fn get_audio_system() -> Ref<AudioSystem> {
         let rtti = RttiSystem::get();
         let class = rtti.get_class(CName::new(AudioSystem::NAME)).unwrap();
-        let engine = GameEngine::get();
-        let game = engine.game_instance();
+        let Some(game) = get_game_instance("get_audio_system") else {
+            return Ref::default();
+        };
         game.get_system(class.as_type())
             .cast::<AudioSystem>()
             .unwrap_or_default()
@@ -96,8 +97,9 @@ impl AsGameInstance for GameInstance {
     fn get_scene_system() -> Ref<SceneSystem> {
         let rtti = RttiSystem::get();
         let class = rtti.get_class(CName::new(SceneSystem::NAME)).unwrap();
-        let engine = GameEngine::get();
-        let game = engine.game_instance();
+        let Some(game) = get_game_instance("get_scene_system") else {
+            return Ref::default();
+        };
         game.get_system(class.as_type())
             .cast::<SceneSystem>()
             .unwrap_or_default()
@@ -106,8 +108,9 @@ impl AsGameInstance for GameInstance {
     fn get_world_state_system() -> Ref<WorldStateSystem> {
         let rtti = RttiSystem::get();
         let class = rtti.get_class(CName::new(SceneSystem::NAME)).unwrap();
-        let engine = GameEngine::get();
-        let game = engine.game_instance();
+        let Some(game) = get_game_instance("get_world_state_system") else {
+            return Ref::default();
+        };
         game.get_system(class.as_type())
             .cast::<WorldStateSystem>()
             .unwrap_or_default()
@@ -118,8 +121,9 @@ impl AsGameInstance for GameInstance {
         let class = rtti
             .get_class(CName::new(StaticEntitySystem::NAME))
             .unwrap();
-        let engine = GameEngine::get();
-        let game = engine.game_instance();
+        let Some(game) = get_game_instance("get_static_entity_system") else {
+            return Ref::default();
+        };
         game.get_system(class.as_type())
             .cast::<StaticEntitySystem>()
             .unwrap_or_default()
@@ -130,8 +134,9 @@ impl AsGameInstance for GameInstance {
         let class = rtti
             .get_class(CName::new(DynamicEntitySystem::NAME))
             .unwrap();
-        let engine = GameEngine::get();
-        let game = engine.game_instance();
+        let Some(game) = get_game_instance("get_dynamic_entity_system") else {
+            return Ref::default();
+        };
         game.get_system(class.as_type())
             .cast::<DynamicEntitySystem>()
             .unwrap_or_default()
@@ -140,8 +145,9 @@ impl AsGameInstance for GameInstance {
     fn get_camera_system() -> Ref<CameraSystem> {
         let rtti = RttiSystem::get();
         let class = rtti.get_class(CName::new(CameraSystem::NAME)).unwrap();
-        let engine = GameEngine::get();
-        let game = engine.game_instance();
+        let Some(game) = get_game_instance("get_camera_system") else {
+            return Ref::default();
+        };
         game.get_system(class.as_type())
             .cast::<CameraSystem>()
             .unwrap_or_default()
@@ -149,7 +155,10 @@ impl AsGameInstance for GameInstance {
 }
 
 pub fn resolve_any_entity(entity_id: EntityId) -> Ref<Entity> {
-    let game = GameInstance::new();
+    let Some(game) = GameInstance::new() else {
+        fails!("GameInstance hasn't been initialized yet (resolve_any_entity)");
+        return Ref::default();
+    };
     let entity = GameInstance::find_entity_by_id(game, entity_id);
     if !entity.is_null() {
         return entity;
@@ -169,4 +178,16 @@ pub fn resolve_any_entity(entity_id: EntityId) -> Ref<Entity> {
         }
     }
     Ref::default()
+}
+
+pub(crate) fn get_game_instance<'a>(ctx: &'static str) -> Option<&'a NativeGameInstance> {
+    let Some(engine) = GameEngine::get() else {
+        fails!("GameEngine hasn't been initialized yet ({ctx})");
+        return None;
+    };
+    let Some(game) = engine.game_instance() else {
+        fails!("NativeGameInstance hasn't been initialized yet ({ctx})");
+        return None;
+    };
+    Some(game)
 }

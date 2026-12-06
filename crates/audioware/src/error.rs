@@ -37,6 +37,8 @@ pub enum InternalError {
     Contention { origin: &'static str },
     #[snafu(display("{origin} cannot be initialized more than once"))]
     Init { origin: &'static str },
+    #[snafu(display("{origin} hasn't been initialized yet"))]
+    Lifecycle { origin: &'static str },
 }
 
 #[derive(Debug, Snafu)]
@@ -70,15 +72,6 @@ pub enum SceneError {
     MissingEmitter { entity_id: EntityId },
     #[snafu(display("actor is null [{}]", entity_id))]
     MissingActor { entity_id: EntityId },
-}
-
-#[derive(Debug, Snafu)]
-#[allow(clippy::enum_variant_names)]
-pub enum ValidationError {
-    #[snafu(display("tag_name cannot be empty or n\"None\"."))]
-    InvalidTagName,
-    #[snafu(display("entity_id cannot be undefined or V."))]
-    InvalidTargetId,
 }
 
 impl From<InternalError> for Error {

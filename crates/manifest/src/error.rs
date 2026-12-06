@@ -38,6 +38,10 @@ pub enum Error {
 
 #[derive(Debug, Snafu, PartialEq)]
 pub enum ConversionError {
+    #[snafu(display("tag_name cannot be empty or n\"None\"."))]
+    InvalidTagName,
+    #[snafu(display("entity_id cannot be undefined or V."))]
+    InvalidTargetId,
     /// Cyberpunk 2077 does not support this [Locale](crate::Locale).
     #[snafu(display("invalid locale: {value}"))]
     InvalidLocale { value: String },
