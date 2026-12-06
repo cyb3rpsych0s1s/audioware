@@ -8,7 +8,9 @@ use std::{
 };
 
 use audioware_core::{Amplitude, SpatialTrackSettings};
-use audioware_manifest::{Interpolation, Locale, LocaleExt, PlayerGender, Region, Settings};
+use audioware_manifest::{
+    Interpolation, Locale, LocaleExt, PlayerGender, Region, Settings, error::ConversionError,
+};
 use kira::{Easing, backend::cpal::CpalBackend, track::SpatialTrackDistances};
 use red4ext_rs::{
     ScriptClass,
@@ -21,7 +23,7 @@ use crate::{
     Entity, Event, EventName, LinearTween, ToEasing, Tween,
     abi::fails,
     engine::Engine,
-    error::{REPORT_MODDER, REPORT_PLUGIN, ValidationError},
+    error::{Error, InternalError, REPORT_MODDER, REPORT_PLUGIN},
     get_player,
 };
 
@@ -361,9 +363,9 @@ unsafe impl ScriptClass for AudioSystemExt {
 pub struct TagName(CName);
 
 impl TagName {
-    pub fn try_new(value: CName) -> Result<Self, ValidationError> {
+    pub fn try_new(value: CName) -> Result<Self, ConversionError> {
         match value.as_str() {
-            "" | "None" => Err(ValidationError::InvalidTagName),
+            "" | "None" => Err(ConversionError::InvalidTagName),
             _ => Ok(Self(value)),
         }
     }
@@ -390,15 +392,18 @@ impl Deref for TagName {
 pub struct TargetId(EntityId);
 
 impl TargetId {
-    pub fn try_new(value: EntityId) -> Result<Self, ValidationError> {
+    pub fn try_new(value: EntityId) -> Result<Self, Error> {
+        let game = GameInstance::new().ok_or(InternalError::Lifecycle {
+            origin: "TargetId::try_new",
+        })?;
         if !value.is_defined()
-            || get_player(GameInstance::new())
+            || get_player(game)
                 .cast::<Entity>()
                 .expect("PlayerPuppet inherits from Entity")
                 .get_entity_id()
                 == value
         {
-            return Err(ValidationError::InvalidTargetId);
+            return Err(ConversionError::InvalidTargetId.into());
         }
         Ok(Self(value))
     }
@@ -425,7 +430,7 @@ impl TargetFootprint {
     pub fn try_new(
         value: Ref<super::EmitterSettings>,
         entity_id: EntityId,
-    ) -> Result<Option<Self>, Vec<ValidationError>> {
+    ) -> Result<Option<Self>, Vec<ConversionError>> {
         use crate::engine::ToDistances;
         Ok(value.into_settings_ext(entity_id.to_distances()).map(Self))
     }

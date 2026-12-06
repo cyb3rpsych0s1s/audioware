@@ -53,10 +53,22 @@ impl Scene {
         const RESERVED_FOR_ACTORS: usize = 8;
         let capacity = manager.sub_track_capacity();
         let (id, position, orientation, dilation) = {
-            let v = get_player(GameInstance::new()).cast::<Entity>().unwrap();
-            let d = get_player(GameInstance::new())
-                .cast::<TimeDilatable>()
-                .unwrap();
+            let Some(game) = GameInstance::new() else {
+                return Err(Error::Internal {
+                    source: crate::error::InternalError::Lifecycle {
+                        origin: "Scene::try_new",
+                    },
+                });
+            };
+            let v = get_player(game).cast::<Entity>().unwrap();
+            let Some(game) = GameInstance::new() else {
+                return Err(Error::Internal {
+                    source: crate::error::InternalError::Lifecycle {
+                        origin: "Scene::try_new",
+                    },
+                });
+            };
+            let d = get_player(game).cast::<TimeDilatable>().unwrap();
             (
                 v.get_entity_id(),
                 v.get_world_position(),
@@ -188,7 +200,14 @@ impl Scene {
     fn sync_listener(&mut self) -> Result<(), Error> {
         let (position, orientation) = match self.v.overriden.as_ref() {
             None => {
-                let player = get_player(GameInstance::new());
+                let Some(game) = GameInstance::new() else {
+                    return Err(Error::Internal {
+                        source: crate::error::InternalError::Lifecycle {
+                            origin: "sync_listener",
+                        },
+                    });
+                };
+                let player = get_player(game);
                 if player.is_null() {
                     return Ok(());
                 }
