@@ -14,10 +14,12 @@ env:
   MDBOOK_VERSION: '0.4.40'
   MDBOOK_CODEBLOCKS_VERSION: '0.1.15'
   MDBOOK_ADMONISH_VERSION: '1.18.0'
+  # MSVC 14.52+ (Visual Studio 2026) headers require Clang 22 or newer for bindgen.
+  LLVM_VERSION: "22.1.8"
 
 jobs:
   docs:
-    runs-on: windows-2025
+    runs-on: windows-latest
     concurrency:
       group: pages-docs
       cancel-in-progress: true
@@ -29,6 +31,12 @@ jobs:
         uses: dtolnay/rust-toolchain@stable
         with:
           targets: x86_64-pc-windows-msvc
+      - name: Install LLVM ${{ env.LLVM_VERSION }}
+        shell: pwsh
+        run: |
+          choco upgrade llvm --version=${{ env.LLVM_VERSION }} --allow-downgrade -y --no-progress
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          "LIBCLANG_PATH=C:\Program Files\LLVM\bin" >> $env:GITHUB_ENV
       - name: Additional tools
         uses: taiki-e/install-action@v2
         with:
