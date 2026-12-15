@@ -7,7 +7,10 @@ use dilation::Dilation;
 use emitters::{Emitter, Emitters};
 use kira::{AudioManager, Easing, Tween, backend::Backend, track::SpatialTrackDistances};
 use listener::Listener;
-use red4ext_rs::types::{CName, EntityId, GameInstance, Ref, WeakRef};
+use red4ext_rs::{
+    NativeRepr,
+    types::{CName, EntityId, GameInstance, Ref, WeakRef},
+};
 
 use crate::{
     AsEntity, AsIComponent, AsScriptedPuppet, AsTimeDilatable, AvObject, BikeObject,
@@ -50,13 +53,25 @@ pub struct Scene {
 
 impl Scene {
     pub fn try_new<B: Backend>(manager: &mut AudioManager<B>) -> Result<Self, Error> {
+        let Some(game) = GameInstance::new() else {
+            return Err(Error::Internal {
+                source: crate::error::InternalError::Missing {
+                    which: GameInstance::NAME,
+                },
+            });
+        };
+        let Some(game2) = GameInstance::new() else {
+            return Err(Error::Internal {
+                source: crate::error::InternalError::Missing {
+                    which: GameInstance::NAME,
+                },
+            });
+        };
         const RESERVED_FOR_ACTORS: usize = 8;
         let capacity = manager.sub_track_capacity();
         let (id, position, orientation, dilation) = {
-            let v = get_player(GameInstance::new()).cast::<Entity>().unwrap();
-            let d = get_player(GameInstance::new())
-                .cast::<TimeDilatable>()
-                .unwrap();
+            let v = get_player(game).cast::<Entity>().unwrap();
+            let d = get_player(game2).cast::<TimeDilatable>().unwrap();
             (
                 v.get_entity_id(),
                 v.get_world_position(),
@@ -188,7 +203,10 @@ impl Scene {
     fn sync_listener(&mut self) -> Result<(), Error> {
         let (position, orientation) = match self.v.overriden.as_ref() {
             None => {
-                let player = get_player(GameInstance::new());
+                let Some(game) = GameInstance::new() else {
+                    return Ok(());
+                };
+                let player = get_player(game);
                 if player.is_null() {
                     return Ok(());
                 }
