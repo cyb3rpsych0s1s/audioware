@@ -675,13 +675,13 @@ pub union AudioParamUnion {
 #[derive(Clone)]
 #[repr(C)]
 pub struct AudioInternalEvent {
-    strategy: AudioStrategyUnion,          // 0
-    name: CName,                           // 0x10
-    param: AudioParamUnion,                // 0x18
-    external_source_path: u64,             // 0x20
-    id: AudioEventId,                      // 0x28
-    pub action: EventActionType,           // 0x2C
-    pub flags: AudioEventFlags,            // 0x30
+    strategy: AudioStrategyUnion, // 0
+    name: CName,                  // 0x10
+    param: AudioParamUnion,       // 0x18
+    external_source_path: u64,    // 0x20
+    id: AudioEventId,             // 0x28
+    pub action: EventActionType,  // 0x2C
+    pub flags: AudioEventFlags,   // 0x30
     /// copied from the event descriptor (+0x24) on creation, meaning unknown.
     unk34: u8, // 0x34
     /// note: `AudioEvent::Apply` switches on the byte at +0x35 (verified in 2.31 and 2.51).
