@@ -10,7 +10,7 @@ pub trait AsCameraSystem {
     fn get_active_camera_world_transform(&self, transform: Transform) -> bool;
 }
 
-const PADDING_48: usize = 0x730 - 0x48;
+const PADDING_48: usize = 0x780 - 0x48;
 
 #[derive(Debug)]
 #[repr(C)]
