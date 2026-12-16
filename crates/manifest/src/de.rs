@@ -9,6 +9,7 @@ use serde::Deserialize;
 
 #[doc(hidden)]
 mod dialog;
+pub mod duration;
 #[doc(hidden)]
 mod jingle;
 mod music;
