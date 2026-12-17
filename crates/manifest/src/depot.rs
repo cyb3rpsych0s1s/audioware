@@ -105,6 +105,11 @@ impl std::fmt::Display for Mod {
 }
 
 impl Mod {
+    /// Mod folder at an arbitrary location, bypassing [Depot] discovery (e.g. for benchmarks).
+    #[doc(hidden)]
+    pub fn at(path: impl Into<PathBuf>) -> Self {
+        Self(path.into())
+    }
     /// Check that folder names match, independently of location in file system.
     ///
     /// If folder name cannot be determined, it will return `false`.

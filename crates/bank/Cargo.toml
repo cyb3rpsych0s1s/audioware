@@ -9,10 +9,18 @@ audioware-core.workspace = true
 audioware-manifest.workspace = true
 either.workspace = true
 kira.workspace = true
+rayon.workspace = true
 red4ext-rs.workspace = true
 serde.workspace = true
 serde-saphyr.workspace = true
 snafu.workspace = true
+
+[dev-dependencies]
+criterion = "0.8"
+
+[[bench]]
+name = "prepare"
+harness = false
 
 [package.metadata.cargo-machete]
 ignored = ["serde"]
