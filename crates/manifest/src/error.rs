@@ -32,7 +32,8 @@ pub enum Error {
     /// An error occured while parsing a [Manifest](crate::Manifest) file.
     CannotParseManifest {
         manifest: String,
-        source: serde_saphyr::Error,
+        #[snafu(source(from(serde_saphyr::Error, Box::new)))]
+        source: Box<serde_saphyr::Error>,
     },
 }
 
