@@ -82,9 +82,9 @@ impl AsGameObjectExt for Ref<GameObject> {
 }
 
 const PADDING_240: usize = 0x25C - 0x240;
-const PADDING_25D: usize = 0x3A0 - 0x25D;
-const PADDING_3B8: usize = 0x6D2 - 0x3B8;
-const PADDING_6D3: usize = 0xB90 - 0x6D3;
+const PADDING_25D: usize = 0x3B0 - 0x25D;
+const PADDING_3C8: usize = 0x6F2 - 0x3C8;
+const PADDING_6F3: usize = 0xBC0 - 0x6F3;
 
 #[repr(C)]
 pub struct VehicleObject {
@@ -92,11 +92,17 @@ pub struct VehicleObject {
     unk240: [u8; PADDING_240],        // 240
     is_on_ground: bool,               // 25C
     unk25d: [u8; PADDING_25D],        // 25D
-    archetype: [u8; 0x18],            // 3A0 (TODO: Ref<AI::Archetype>)
-    unk3b8: [u8; PADDING_3B8],        // 3B8
-    is_vehicle_on_state_locked: bool, // 6D2
-    unk6d3: [u8; PADDING_6D3],        // 6D3
+    archetype: [u8; 0x18],            // 3B0 (TODO: Ref<AI::Archetype>)
+    unk3c8: [u8; PADDING_3C8],        // 3C8
+    is_vehicle_on_state_locked: bool, // 6F2
+    unk6f3: [u8; PADDING_6F3],        // 6F3
 }
+
+const _: () = {
+    assert!(std::mem::offset_of!(VehicleObject, archetype) == 0x3B0);
+    assert!(std::mem::offset_of!(VehicleObject, is_vehicle_on_state_locked) == 0x6F2);
+    assert!(std::mem::size_of::<VehicleObject>() == 0xBC0);
+};
 
 unsafe impl ScriptClass for VehicleObject {
     type Kind = Native;

@@ -39,30 +39,32 @@ pub struct Device {
     pub active_status_effect: TweakDbId,        // 0x210
     pub active_program_to_upload_on_npc: TweakDbId, // 0x218
     pub is_qhack_upload_in_progerss: bool,      // 0x220
-    pub scanning_tweak_db_record: TweakDbId,    // 0x224
-    pub update_running: bool,                   // 0x22C
-    pub update_id: DelayId,                     // 0x230
+    pub _padding_221: [u8; 0x3],
+    pub scanning_tweak_db_record: TweakDbId,     // 0x224
+    pub update_running: bool,                    // 0x22C
+    pub update_id: DelayId,                      // 0x230
     pub delayed_update_device_state_id: DelayId, // 0x238
-    pub blackboard: Ref<IScriptable>,           // 0x240
+    pub blackboard: Ref<IScriptable>,            // 0x240
     pub current_player_target_callback_id: Ref<CallbackHandle>, // 0x250
-    pub was_looked_at_last: bool,               // 0x260
-    pub last_ping_source_id: EntityId,          // 0x268
-    pub network_grid_beam_fx: FxResource,       // 0x270
-    pub fx_resource_mapper: Ref<IScriptable>,   // 0x278
-    pub effect_visualization: Ref<IScriptable>, // 0x288
+    pub was_looked_at_last: bool,                // 0x260
+    pub last_ping_source_id: EntityId,           // 0x268
+    pub network_grid_beam_fx: FxResource,        // 0x270
+    pub fx_resource_mapper: Ref<IScriptable>,    // 0x278
+    pub effect_visualization: Ref<IScriptable>,  // 0x288
     pub resource_library_component: Ref<IScriptable>, // 0x298
     pub gameplay_role_component: Ref<IScriptable>, // 0x2A8
-    pub personal_link_hack_send: bool,          // 0x2B8
-    pub personal_link_failsafe_id: DelayId,     // 0x2BC
-    pub was_animation_fast_forwarded: bool,     // 0x2C4
+    pub personal_link_hack_send: bool,           // 0x2B8
+    pub personal_link_failsafe_id: DelayId,      // 0x2BC
+    pub was_animation_fast_forwarded: bool,      // 0x2C4
     pub was_engineering_skillcheck_triggered: bool, // 0x2C5
-    pub content_scale: TweakDbId,               // 0x2C8
-    pub network_grid_beam_offset: Vector4,      // 0x2D0
+    pub _padding_2c6: [u8; 0x2],
+    pub content_scale: TweakDbId,                     // 0x2C8
+    pub network_grid_beam_offset: Vector4,            // 0x2D0
     pub area_effects_data: RedArray<SAreaEffectData>, // 0x2E0
     pub area_effects_in_focus_mode: RedArray<SAreaEffectTargetData>, // 0x2F0
-    pub debug_options: DebuggerProperties,      // 0x300
+    pub debug_options: DebuggerProperties,            // 0x300
     pub currently_uploading_action: WeakRef<ScriptableDeviceAction>, // 0x328
-    pub workspot_activator: WeakRef<GameObject>, // 0x338
+    pub workspot_activator: WeakRef<GameObject>,      // 0x338
 }
 
 unsafe impl ScriptClass for Device {
@@ -178,6 +180,8 @@ pub enum ECookingPlatform {
     PlatformWindowsServer = 6,
     PlatformLinuxServer = 7,
     PlatformGgp = 8,
+    PlatformEmporium = 9,
+    PlatformMac = 10,
 }
 
 unsafe impl NativeRepr for ECookingPlatform {
@@ -311,12 +315,13 @@ pub struct ScriptableDeviceAction {
     pub disable_spread: bool,                            // 0x237
     pub is_quick_hack: bool,                             // 0x238
     pub is_spiderbot_action: bool,                       // 0x239
-    pub attached_program: TweakDbId,                     // 0x23C
-    pub active_status_effect: TweakDbId,                 // 0x244
-    pub interaction_icon_type: TweakDbId,                // 0x24C
-    pub has_interaction: bool,                           // 0x254
-    pub inactive_reason: RedString,                      // 0x258
-    pub widget_style: GamedataComputerUiStyle,           // 0x278
+    pub _padding_23a: [u8; 0x2],
+    pub attached_program: TweakDbId,           // 0x23C
+    pub active_status_effect: TweakDbId,       // 0x244
+    pub interaction_icon_type: TweakDbId,      // 0x24C
+    pub has_interaction: bool,                 // 0x254
+    pub inactive_reason: RedString,            // 0x258
+    pub widget_style: GamedataComputerUiStyle, // 0x278
 }
 
 unsafe impl ScriptClass for ScriptableDeviceAction {

@@ -54,7 +54,7 @@ pub use world_transform::*;
 
 use crate::{
     AsNativeEntitySystem, AsNativeSubSystem, DynamicEntitySystem, StaticEntitySystem,
-    WorldStateSystem,
+    WorldStateSystem, utils::warns,
 };
 
 pub trait AsGameInstance {
@@ -86,8 +86,14 @@ impl AsGameInstance for GameInstance {
     fn get_audio_system() -> Ref<AudioSystem> {
         let rtti = RttiSystem::get();
         let class = rtti.get_class(CName::new(AudioSystem::NAME)).unwrap();
-        let engine = GameEngine::get();
-        let game = engine.game_instance();
+        let Some(engine) = GameEngine::get() else {
+            warns!("GameEngine is not available");
+            return Ref::default();
+        };
+        let Some(game) = engine.game_instance() else {
+            warns!("GameInstance is not available");
+            return Ref::default();
+        };
         game.get_system(class.as_type())
             .cast::<AudioSystem>()
             .unwrap_or_default()
@@ -96,8 +102,14 @@ impl AsGameInstance for GameInstance {
     fn get_scene_system() -> Ref<SceneSystem> {
         let rtti = RttiSystem::get();
         let class = rtti.get_class(CName::new(SceneSystem::NAME)).unwrap();
-        let engine = GameEngine::get();
-        let game = engine.game_instance();
+        let Some(engine) = GameEngine::get() else {
+            warns!("GameEngine is not available");
+            return Ref::default();
+        };
+        let Some(game) = engine.game_instance() else {
+            warns!("GameInstance is not available");
+            return Ref::default();
+        };
         game.get_system(class.as_type())
             .cast::<SceneSystem>()
             .unwrap_or_default()
@@ -106,8 +118,14 @@ impl AsGameInstance for GameInstance {
     fn get_world_state_system() -> Ref<WorldStateSystem> {
         let rtti = RttiSystem::get();
         let class = rtti.get_class(CName::new(SceneSystem::NAME)).unwrap();
-        let engine = GameEngine::get();
-        let game = engine.game_instance();
+        let Some(engine) = GameEngine::get() else {
+            warns!("GameEngine is not available");
+            return Ref::default();
+        };
+        let Some(game) = engine.game_instance() else {
+            warns!("GameInstance is not available");
+            return Ref::default();
+        };
         game.get_system(class.as_type())
             .cast::<WorldStateSystem>()
             .unwrap_or_default()
@@ -118,8 +136,14 @@ impl AsGameInstance for GameInstance {
         let class = rtti
             .get_class(CName::new(StaticEntitySystem::NAME))
             .unwrap();
-        let engine = GameEngine::get();
-        let game = engine.game_instance();
+        let Some(engine) = GameEngine::get() else {
+            warns!("GameEngine is not available");
+            return Ref::default();
+        };
+        let Some(game) = engine.game_instance() else {
+            warns!("GameInstance is not available");
+            return Ref::default();
+        };
         game.get_system(class.as_type())
             .cast::<StaticEntitySystem>()
             .unwrap_or_default()
@@ -130,8 +154,14 @@ impl AsGameInstance for GameInstance {
         let class = rtti
             .get_class(CName::new(DynamicEntitySystem::NAME))
             .unwrap();
-        let engine = GameEngine::get();
-        let game = engine.game_instance();
+        let Some(engine) = GameEngine::get() else {
+            warns!("GameEngine is not available");
+            return Ref::default();
+        };
+        let Some(game) = engine.game_instance() else {
+            warns!("GameInstance is not available");
+            return Ref::default();
+        };
         game.get_system(class.as_type())
             .cast::<DynamicEntitySystem>()
             .unwrap_or_default()
@@ -140,8 +170,14 @@ impl AsGameInstance for GameInstance {
     fn get_camera_system() -> Ref<CameraSystem> {
         let rtti = RttiSystem::get();
         let class = rtti.get_class(CName::new(CameraSystem::NAME)).unwrap();
-        let engine = GameEngine::get();
-        let game = engine.game_instance();
+        let Some(engine) = GameEngine::get() else {
+            warns!("GameEngine is not available");
+            return Ref::default();
+        };
+        let Some(game) = engine.game_instance() else {
+            warns!("GameInstance is not available");
+            return Ref::default();
+        };
         game.get_system(class.as_type())
             .cast::<CameraSystem>()
             .unwrap_or_default()
@@ -149,7 +185,10 @@ impl AsGameInstance for GameInstance {
 }
 
 pub fn resolve_any_entity(entity_id: EntityId) -> Ref<Entity> {
-    let game = GameInstance::new();
+    let Some(game) = GameInstance::new() else {
+        warns!("GameInstance is not available");
+        return Ref::default();
+    };
     let entity = GameInstance::find_entity_by_id(game, entity_id);
     if !entity.is_null() {
         return entity;

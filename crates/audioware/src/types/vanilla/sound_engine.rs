@@ -26,7 +26,7 @@ impl SoundEngine {
     /// # Safety
     /// can only be obtained after SoundEngine initialization.
     pub unsafe fn get() -> Self {
-        const OFFSET: usize = 0x143BCDC68 - 0x140000000;
+        const OFFSET: usize = 0x144FD3D78 - 0x140000000;
         let base = get_base_offset();
         // lifecycle!("base: {:#X}", base.0 as usize);
         let qword = base.0 as usize + OFFSET;
@@ -57,7 +57,7 @@ impl SoundEngine {
 
 impl MetadataManager {
     pub fn event_wwise_id(&self, event_name: CName) -> WwiseId {
-        const HASH: u32 = 0x3B1D13A1;
+        const HASH: u32 = 0xA8691CB1;
         let get_event_wwise_id = ::red4ext_rs::addr_hashes::resolve(HASH);
         let get_event_wwise_id = unsafe {
             ::std::mem::transmute::<usize, unsafe extern "C" fn(VoidPtr, CName) -> WwiseId>(
@@ -123,6 +123,24 @@ impl EventApplicationInterface {
     /// the caller must guarantee that the pointer is valid, initialized, of correct type and non-null.
     pub unsafe fn new(inner: VoidPtr) -> Self {
         Self(inner)
+    }
+
+    /// virtual getter at +0x70: `CName* (this, CName* out)`
+    /// (e.g. used by `EventApplicationInterface::SetSwitch/SetParameter` in 2.51).
+    pub fn emitter_name(&self) -> CName {
+        const OFFSET: usize = 0x70;
+        let me = unsafe { *(self.0 as *const usize) };
+        let getter = me + OFFSET;
+        let getter = std::ptr::with_exposed_provenance::<
+            unsafe extern "C" fn(VoidPtr, *mut CName) -> *const CName,
+        >(getter);
+        let mut out = CName::default();
+        let name = unsafe { (*getter)(self.0, &mut out) };
+        if name.is_null() {
+            out
+        } else {
+            unsafe { *name }
+        }
     }
 
     pub fn entity_id(&self) -> EntityId {

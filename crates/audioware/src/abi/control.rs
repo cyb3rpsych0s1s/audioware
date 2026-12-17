@@ -1,8 +1,8 @@
 use std::time::Duration;
 
 use audioware_core::{Amplitude, Panning};
+use audioware_manifest::duration::format as format_duration;
 use crossbeam::channel::{Sender, bounded};
-use humantime::format_duration;
 use kira::Tween;
 use red4ext_rs::types::{CName, EntityId, Ref};
 

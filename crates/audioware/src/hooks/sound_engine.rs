@@ -4,8 +4,6 @@ use red4ext_rs::{SdkEnv, VoidPtr};
 pub fn attach_hooks(env: &SdkEnv) {
     event::attach_hook(env);
     post_event::attach_hook(env);
-    post_event::oneshot::attach_hook(env);
-    external_event::attach_hook(env);
     parameter::global::attach_hook(env);
     parameter::attach_hook(env);
     set_switch::attach_hook(env);
@@ -14,8 +12,6 @@ pub fn attach_hooks(env: &SdkEnv) {
 pub fn detach_hooks(env: &SdkEnv) {
     event::detach_hook(env);
     post_event::detach_hook(env);
-    post_event::oneshot::detach_hook(env);
-    external_event::detach_hook(env);
     parameter::global::detach_hook(env);
     parameter::detach_hook(env);
     set_switch::detach_hook(env);
@@ -75,6 +71,8 @@ pub mod post_event {
             } else {
                 crate::EventActionType::Play
             };
+            // note: a1 is NOT the Sound (since 2.51 at least): `Sound::Play` calls this
+            // as a free function and leaves rcx holding garbage, only a2 / a3 are meaningful.
 
             if AudioEventCallbackSystem::any_callback(event_name, crate::EventActionType::Play)
                 || AudioEventCallbackSystem::any_callback(
@@ -139,243 +137,13 @@ pub mod post_event {
             PlayingSoundId::invalid()
         }
     }
-
-    pub mod oneshot {
-
-        use std::ops::Not;
-
-        use kira::DefaultBackend;
-
-        use crate::{
-            OneShotSound, SoundObject, abi::callback::FirePlayOneShotCallback, engine::Engine,
-        };
-
-        use super::*;
-
-        ::red4ext_rs::hooks! {
-            static HOOK: fn(a1: VoidPtr,
-            a2: *mut OneShotSound,
-            a3: *mut SoundObject) -> PlayingSoundId;
-        }
-
-        #[allow(clippy::missing_transmute_annotations)]
-        pub fn attach_hook(env: &::red4ext_rs::SdkEnv) {
-            let addr = ::red4ext_rs::addr_hashes::resolve(
-                super::super::super::offsets::SOUNDENGINE_POST_EVENT_ONESHOT,
-            );
-            let addr = unsafe { ::std::mem::transmute(addr) };
-            unsafe { env.attach_hook(HOOK, addr, detour) };
-            crate::utils::intercept!(
-                "attached native internal hook for SoundEngine::PostEvent_OneShot( VoidPtr, VoidPtr )"
-            );
-        }
-        pub fn detach_hook(env: &::red4ext_rs::SdkEnv) {
-            let addr = ::red4ext_rs::addr_hashes::resolve(
-                super::super::super::offsets::SOUNDENGINE_POST_EVENT_ONESHOT,
-            );
-            let addr: unsafe extern "C" fn(
-                a1: VoidPtr,
-                a2: *mut OneShotSound,
-                a3: *mut SoundObject,
-            ) -> PlayingSoundId = unsafe { ::std::mem::transmute(addr) };
-            unsafe { env.detach_hook(addr) };
-        }
-
-        unsafe extern "C" fn detour(
-            a1: VoidPtr,
-            a2: *mut OneShotSound,
-            a3: *mut SoundObject,
-            cb: unsafe extern "C" fn(
-                a1: VoidPtr,
-                a2: *mut OneShotSound,
-                a3: *mut SoundObject,
-            ) -> PlayingSoundId,
-        ) -> PlayingSoundId {
-            unsafe {
-                if !a2.is_null() && !a2.byte_offset(48).is_null() {
-                    let event_type = crate::EventActionType::Play;
-                    let oneshot = &*a2;
-                    let wwise_id = oneshot.wwise_id();
-                    let Ok(event_name) = oneshot.event_name().try_into() else {
-                        return cb(a1, a2, a3);
-                    };
-                    let sound_object = a3.is_null().not().then(|| &*a3);
-                    let entity_id = sound_object.map(|x| x.entity_id()).unwrap_or_default();
-                    let emitter_name = sound_object.map(|x| x.emitter_name()).unwrap_or_default();
-                    let sound_tags = sound_object
-                        .map(|x| x.sound_tags().map(|x| x.to_vec()).unwrap_or_default())
-                        .unwrap_or_default();
-                    let emitter_tags = sound_object
-                        .map(|x| x.emitter_tags().map(|x| x.to_vec()).unwrap_or_default())
-                        .unwrap_or_default();
-                    let params = oneshot.params().to_vec();
-                    let switches = oneshot.switches().to_vec();
-                    let graph_occlusion = oneshot.graph_occlusion();
-                    let raycast_occlusion = oneshot.raycast_occlusion();
-                    let flags = oneshot.flags();
-                    let position = oneshot.position();
-                    let has_position = true;
-
-                    if AudioEventCallbackSystem::any_callback(event_name, event_type) {
-                        AudioEventCallbackSystem::dispatch(FireCallback::PlayOneShot(
-                            FirePlayOneShotCallback {
-                                base: FirePlayCallback {
-                                    event_name,
-                                    event_type,
-                                    entity_id,
-                                    emitter_name,
-                                    sound_tags,
-                                    emitter_tags,
-                                    wwise_id,
-                                    seek: 0.,
-                                    position,
-                                    has_position,
-                                },
-                                params,
-                                switches,
-                                graph_occlusion,
-                                raycast_occlusion,
-                                flags,
-                            },
-                        ));
-                    }
-                    if Engine::<DefaultBackend>::is_specific_muted(event_name, event_type.into()) {
-                        return PlayingSoundId::invalid();
-                    }
-                    crate::utils::inspect!(
-                        "SoundEngine::PostEvent_OneShot( {{ {} }}, {{ {} }} ) / {wwise_id}",
-                        oneshot,
-                        sound_object
-                            .map(|x| format!("{x}"))
-                            .unwrap_or("..".to_string())
-                    );
-                }
-                cb(a1, a2, a3)
-            }
-        }
-    }
-}
-
-pub mod external_event {
-    use std::ops::Not;
-
-    use kira::DefaultBackend;
-    use red4ext_rs::types::ResRef;
-
-    use crate::{
-        AudioEventCallbackSystem, EventName, PlayingSoundId, Sound, SoundEngine,
-        abi::callback::{FireCallback, FirePlayCallback, FirePlayExternalCallback},
-        engine::Engine,
-    };
-
-    use super::*;
-
-    ::red4ext_rs::hooks! {
-        static HOOK: fn(a1: VoidPtr,
-        a2: CName,
-        a3: *const ResRef,
-        a4: *mut Sound) -> PlayingSoundId;
-    }
-
-    #[allow(clippy::missing_transmute_annotations)]
-    pub fn attach_hook(env: &::red4ext_rs::SdkEnv) {
-        let addr = ::red4ext_rs::addr_hashes::resolve(
-            super::super::offsets::SOUNDENGINE_EXTERNAL_EVENT_RES,
-        );
-        let addr = unsafe { ::std::mem::transmute(addr) };
-        unsafe { env.attach_hook(HOOK, addr, detour) };
-        crate::utils::intercept!(
-            "attached native internal hook for SoundEngine::ExternalEvent( CName, VoidPtr )"
-        );
-    }
-    pub fn detach_hook(env: &::red4ext_rs::SdkEnv) {
-        let addr = ::red4ext_rs::addr_hashes::resolve(
-            super::super::offsets::SOUNDENGINE_EXTERNAL_EVENT_RES,
-        );
-        let addr: unsafe extern "C" fn(
-            a1: VoidPtr,
-            a2: CName,
-            a3: *const ResRef,
-            a4: *mut Sound,
-        ) -> PlayingSoundId = unsafe { ::std::mem::transmute(addr) };
-        unsafe { env.detach_hook(addr) };
-    }
-
-    unsafe extern "C" fn detour(
-        a1: VoidPtr,
-        a2: CName,
-        a3: *const ResRef,
-        a4: *mut Sound,
-        cb: unsafe extern "C" fn(
-            a1: VoidPtr,
-            a2: CName,
-            a3: *const ResRef,
-            a4: *mut Sound,
-        ) -> PlayingSoundId,
-    ) -> PlayingSoundId {
-        unsafe {
-            if a4.is_null().not() && a3.is_null().not() {
-                let Ok(event_name) = EventName::try_from(a2) else {
-                    return cb(a1, a2, a3, a4);
-                };
-                let sound = &*a4;
-                let event_type = crate::EventActionType::SetParameter;
-                let engine = SoundEngine::get();
-                let sound_object = sound.sound_object();
-                let wwise_id = engine.metadata_manager().event_wwise_id(a2);
-                let entity_id = sound_object.map(|x| x.entity_id()).unwrap_or_default();
-                let emitter_name = sound_object.map(|x| x.emitter_name()).unwrap_or_default();
-                let sound_tags = sound_object
-                    .map(|x| x.sound_tags().map(|x| x.to_vec()).unwrap_or_default())
-                    .unwrap_or_default();
-                let emitter_tags = sound_object
-                    .map(|x| x.emitter_tags().map(|x| x.to_vec()).unwrap_or_default())
-                    .unwrap_or_default();
-                let seek = sound.seek();
-                let position = sound.position().unwrap_or_default();
-                let has_position = sound.position().is_some();
-
-                if AudioEventCallbackSystem::any_callback(event_name, event_type) {
-                    AudioEventCallbackSystem::dispatch(FireCallback::PlayExternal(
-                        FirePlayExternalCallback {
-                            base: FirePlayCallback {
-                                event_name,
-                                event_type: crate::EventActionType::PlayExternal,
-                                entity_id,
-                                emitter_name,
-                                wwise_id,
-                                sound_tags,
-                                emitter_tags,
-                                seek,
-                                position,
-                                has_position,
-                            },
-                            external_resource_path: if a3.is_null().not() {
-                                (*a3).clone()
-                            } else {
-                                sound.external_resource_path()
-                            },
-                        },
-                    ));
-                }
-                if Engine::<DefaultBackend>::is_specific_muted(event_name, event_type.into()) {
-                    return PlayingSoundId::invalid();
-                }
-                crate::utils::inspect!(
-                    "SoundEngine::ExternalEvent( {{ {a2} }}, .., {{ {} }} ) / {wwise_id}",
-                    &*a4,
-                );
-            }
-            cb(a1, a2, a3, a4)
-        }
-    }
 }
 
 pub mod parameter {
     use kira::DefaultBackend;
 
     use crate::{
-        AudioEventCallbackSystem, EventName, SoundEngine, SoundObjectId,
+        AudioEventCallbackSystem, EventApplicationInterface, EventName, SoundEngine, SoundObjectId,
         abi::callback::{FireCallback, FirePlayCallback, FireSetParameterCallback},
         engine::{Engine, queue},
     };
@@ -460,23 +228,24 @@ pub mod parameter {
     ::red4ext_rs::hooks! {
         static HOOK: fn(a1: VoidPtr,
         a2: CName,
-        a3: f32,
-        a4: SoundObjectId) -> i64;
+        a3: f32) -> i64;
     }
 
     #[allow(clippy::missing_transmute_annotations)]
     pub fn attach_hook(env: &::red4ext_rs::SdkEnv) {
-        let addr =
-            ::red4ext_rs::addr_hashes::resolve(super::super::offsets::SOUNDENGINE_SET_PARAMETER);
+        let addr = ::red4ext_rs::addr_hashes::resolve(
+            super::super::offsets::EVENTAPPLICATIONINTERFACE_SET_PARAMETER,
+        );
         let addr = unsafe { ::std::mem::transmute(addr) };
         unsafe { env.attach_hook(HOOK, addr, detour) };
         crate::utils::intercept!(
-            "attached native internal hook for SoundEngine::SetParameter( CName, Float, SoundObjectId )"
+            "attached native internal hook for EventApplicationInterface::SetParameter( CName, Float )"
         );
     }
     pub fn detach_hook(env: &::red4ext_rs::SdkEnv) {
-        let addr =
-            ::red4ext_rs::addr_hashes::resolve(super::super::offsets::SOUNDENGINE_SET_PARAMETER);
+        let addr = ::red4ext_rs::addr_hashes::resolve(
+            super::super::offsets::EVENTAPPLICATIONINTERFACE_SET_PARAMETER,
+        );
         let addr: unsafe extern "C" fn(a1: VoidPtr, a2: CName, a3: f32, a4: SoundObjectId) -> i64 =
             unsafe { ::std::mem::transmute(addr) };
         unsafe { env.detach_hook(addr) };
@@ -486,30 +255,20 @@ pub mod parameter {
         a1: VoidPtr,
         a2: CName,
         a3: f32,
-        a4: SoundObjectId,
-        cb: unsafe extern "C" fn(a1: VoidPtr, a2: CName, a3: f32, a4: SoundObjectId) -> i64,
+        cb: unsafe extern "C" fn(a1: VoidPtr, a2: CName, a3: f32) -> i64,
     ) -> i64 {
         unsafe {
             let Ok(event_name) = EventName::try_from(a2) else {
-                return cb(a1, a2, a3, a4);
+                return cb(a1, a2, a3);
             };
             let event_type = crate::EventActionType::SetParameter;
             let engine = SoundEngine::get();
-            let manager = engine.sound_object_manager();
-            let sound_object = manager.sound_object(a4);
             let wwise_id = engine.metadata_manager().game_parameter_id(a2);
-            let entity_id = sound_object.map(|x| x.entity_id()).unwrap_or_default();
-            let emitter_name = sound_object.map(|x| x.emitter_name()).unwrap_or_default();
-            let sound_tags = sound_object
-                .map(|x| x.sound_tags().map(|x| x.to_vec()).unwrap_or_default())
-                .unwrap_or_default();
-            let emitter_tags = sound_object
-                .map(|x| x.emitter_tags().map(|x| x.to_vec()).unwrap_or_default())
-                .unwrap_or_default();
-            let position = sound_object.and_then(|x| x.position()).unwrap_or_default();
-            let has_position = sound_object
-                .map(|x| x.position().is_some())
-                .unwrap_or(false);
+            let interface = EventApplicationInterface::new(a1);
+            // since 2.51 there's no SoundObjectId anymore: `this` can be any implementor
+            // (AudioEmitter, RadioStation, FirearmEmitter, ...), only use its virtual getters.
+            let entity_id = interface.entity_id();
+            let emitter_name = interface.emitter_name();
 
             if AudioEventCallbackSystem::any_callback(event_name, event_type) {
                 AudioEventCallbackSystem::dispatch(FireCallback::SetParameter(
@@ -517,14 +276,14 @@ pub mod parameter {
                         base: FirePlayCallback {
                             event_name,
                             event_type,
-                            emitter_name,
-                            entity_id,
-                            sound_tags,
-                            emitter_tags,
                             wwise_id,
                             seek: 0.,
-                            position,
-                            has_position,
+                            entity_id,
+                            emitter_name,
+                            sound_tags: vec![],
+                            emitter_tags: vec![],
+                            position: Default::default(),
+                            has_position: false,
                         },
                         switch_name: a2,
                         switch_value: a3,
@@ -541,7 +300,7 @@ pub mod parameter {
                 {
                     queue::occlude(entity_id, a3);
                 }
-                return cb(a1, a2, a3, a4);
+                return cb(a1, a2, a3);
             }
             0
         }
@@ -552,7 +311,7 @@ pub mod set_switch {
     use kira::DefaultBackend;
 
     use crate::{
-        AudioEventCallbackSystem, EventName, SoundEngine, SoundObjectId,
+        AudioEventCallbackSystem, EventApplicationInterface, EventName, SoundEngine,
         abi::callback::{FireCallback, FirePlayCallback, FireSetSwitchCallback},
         engine::Engine,
     };
@@ -562,29 +321,26 @@ pub mod set_switch {
     ::red4ext_rs::hooks! {
         static HOOK: fn(a1: VoidPtr,
         a2: CName,
-        a3: CName,
-        a4: SoundObjectId) -> i64;
+        a3: CName) -> i64;
     }
 
     #[allow(clippy::missing_transmute_annotations)]
     pub fn attach_hook(env: &::red4ext_rs::SdkEnv) {
-        let addr =
-            ::red4ext_rs::addr_hashes::resolve(super::super::offsets::SOUNDENGINE_SET_SWITCH);
+        let addr = ::red4ext_rs::addr_hashes::resolve(
+            super::super::offsets::EVENTAPPLICATIONINTERFACE_SET_SWITCH,
+        );
         let addr = unsafe { ::std::mem::transmute(addr) };
         unsafe { env.attach_hook(HOOK, addr, detour) };
         crate::utils::intercept!(
-            "attached native internal hook for SoundEngine::SetSwitch( CName, CName, SoundObjectId )"
+            "attached native internal hook for EventApplicationInterface::SetSwitch( CName, CName )"
         );
     }
     pub fn detach_hook(env: &::red4ext_rs::SdkEnv) {
-        let addr =
-            ::red4ext_rs::addr_hashes::resolve(super::super::offsets::SOUNDENGINE_SET_SWITCH);
-        let addr: unsafe extern "C" fn(
-            a1: VoidPtr,
-            a2: CName,
-            a3: CName,
-            a4: SoundObjectId,
-        ) -> i64 = unsafe { ::std::mem::transmute(addr) };
+        let addr = ::red4ext_rs::addr_hashes::resolve(
+            super::super::offsets::EVENTAPPLICATIONINTERFACE_SET_SWITCH,
+        );
+        let addr: unsafe extern "C" fn(a1: VoidPtr, a2: CName, a3: CName) -> i64 =
+            unsafe { ::std::mem::transmute(addr) };
         unsafe { env.detach_hook(addr) };
     }
 
@@ -592,31 +348,21 @@ pub mod set_switch {
         a1: VoidPtr,
         a2: CName,
         a3: CName,
-        a4: SoundObjectId,
-        cb: unsafe extern "C" fn(a1: VoidPtr, a2: CName, a3: CName, a4: SoundObjectId) -> i64,
+        cb: unsafe extern "C" fn(a1: VoidPtr, a2: CName, a3: CName) -> i64,
     ) -> i64 {
         unsafe {
             let event_type = crate::EventActionType::SetSwitch;
             let engine = SoundEngine::get();
             let Ok(event_name) = EventName::try_from(a2) else {
-                return cb(a1, a2, a3, a4);
+                return cb(a1, a2, a3);
             };
-            let manager = engine.sound_object_manager();
-            let sound_object = manager.sound_object(a4);
+            let interface = EventApplicationInterface::new(a1);
+            // since 2.51 there's no SoundObjectId anymore: `this` can be any implementor
+            // (AudioEmitter, RadioStation, FirearmEmitter, ...), only use its virtual getters.
+            let entity_id = interface.entity_id();
+            let emitter_name = interface.emitter_name();
             let switch_name_wwise_id = engine.metadata_manager().switch_group_id(a2);
             let switch_value_wwise_id = engine.metadata_manager().switch_id(a3);
-            let entity_id = sound_object.map(|x| x.entity_id()).unwrap_or_default();
-            let emitter_name = sound_object.map(|x| x.emitter_name()).unwrap_or_default();
-            let sound_tags = sound_object
-                .map(|x| x.sound_tags().map(|x| x.to_vec()).unwrap_or_default())
-                .unwrap_or_default();
-            let emitter_tags = sound_object
-                .map(|x| x.emitter_tags().map(|x| x.to_vec()).unwrap_or_default())
-                .unwrap_or_default();
-            let position = sound_object.and_then(|x| x.position()).unwrap_or_default();
-            let has_position = sound_object
-                .map(|x| x.position().is_some())
-                .unwrap_or(false);
 
             if AudioEventCallbackSystem::any_callback(event_name, event_type) {
                 AudioEventCallbackSystem::dispatch(FireCallback::SetSwitch(
@@ -624,14 +370,14 @@ pub mod set_switch {
                         base: FirePlayCallback {
                             event_name,
                             event_type,
-                            emitter_name,
-                            entity_id,
-                            sound_tags,
-                            emitter_tags,
                             wwise_id: switch_name_wwise_id,
                             seek: 0.,
-                            position,
-                            has_position,
+                            entity_id,
+                            emitter_name,
+                            sound_tags: vec![],
+                            emitter_tags: vec![],
+                            position: Default::default(),
+                            has_position: false,
                         },
                         switch_name: a2,
                         switch_value: a3,
@@ -642,9 +388,9 @@ pub mod set_switch {
             }
             if !Engine::<DefaultBackend>::is_specific_muted(event_name, event_type.into()) {
                 crate::utils::inspect!(
-                    "SoundEngine::SetSwitch( {a2}, {a3}, {a4} ) / switch_name_wwise_id: {switch_name_wwise_id} switch_value_wwise_id: {switch_value_wwise_id}"
+                    "EventApplicationInterface::SetSwitch( {a2}, {a3} ) / switch_name_wwise_id: {switch_name_wwise_id} switch_value_wwise_id: {switch_value_wwise_id}"
                 );
-                return cb(a1, a2, a3, a4);
+                return cb(a1, a2, a3);
             }
             0
         }
