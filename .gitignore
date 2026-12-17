@@ -21,3 +21,9 @@ rustc-ice-*.txt
 *.code-workspace
 /TweakXL-*
 /Codeware-*
+/.claude
+/.codex
+/.agents
+.mcp.json
+AGENTS.md
+CLAUDE.md

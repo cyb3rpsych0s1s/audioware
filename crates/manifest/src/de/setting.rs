@@ -471,7 +471,7 @@ mod tests {
         duration: 9s
         InPowi: 2"## ; "complex settings")]
     fn settings(yaml: &str) {
-        let settings = serde_yaml::from_str::<HashMap<String, Settings>>(yaml);
+        let settings = serde_saphyr::from_str::<HashMap<String, Settings>>(yaml);
         dbg!("{}", &settings);
         assert!(settings.is_ok());
     }

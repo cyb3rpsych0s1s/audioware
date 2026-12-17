@@ -298,7 +298,7 @@ mod tests {
     #[test_case("required: 1s\noptional:", Duration::from_secs(1), None ; "optional empty")]
     #[test_case("required: '1m 30s'\noptional: \"2days\"", Duration::from_secs(90), Some(Duration::from_secs(172_800)) ; "quoted")]
     fn deserializes(yaml: &str, required: Duration, optional: Option<Duration>) {
-        let fields: Fields = serde_yaml::from_str(yaml).unwrap();
+        let fields: Fields = serde_saphyr::from_str(yaml).unwrap();
         assert_eq!(fields.required, required);
         assert_eq!(fields.optional, optional);
     }
@@ -308,6 +308,6 @@ mod tests {
     #[test_case("required: 1s\noptional: 1x" ; "optional invalid")]
     #[test_case("required: 1" ; "bare number is not a duration")]
     fn fails_to_deserialize(yaml: &str) {
-        assert!(serde_yaml::from_str::<Fields>(yaml).is_err(), "{yaml:?}");
+        assert!(serde_saphyr::from_str::<Fields>(yaml).is_err(), "{yaml:?}");
     }
 }
