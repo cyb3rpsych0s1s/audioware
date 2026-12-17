@@ -19,6 +19,7 @@ audioware-core = { path = "crates/core" }
 audioware-manifest = { path = "crates/manifest" }
 audioware-bank = { path = "crates/bank" }
 either = "1.15.0"
+hotpath = "0.34"
 glam = { version = "0.34.1" }
 jiff = { version = "1.1", default-features = false, features = ["std"] }
 kira = { git = "https://github.com/Roms1383/kira", rev = "f18f97792021362dac2c984d312019652662811e", features = ["serde"] }
