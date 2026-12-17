@@ -34,7 +34,7 @@ public class VolumeSettingsListener extends ConfigVarListener {
         this.Register(n"/audio/volume");
     }
 
-    protected cb func OnVarModified(groupPath: CName, varName: CName, varType: ConfigVarType, reason: ConfigChangeReason) {
+    public cb func OnVarModified(groupPath: CName, varName: CName, varType: ConfigVarType, reason: ConfigChangeReason) {
         if Equals(groupPath, n"/audio/volume") && Equals(reason, ConfigChangeReason.Accepted) {
             switch varName {
                 case n"MasterVolume":
@@ -114,7 +114,7 @@ public class MiscSettingsListener extends ConfigVarListener {
         this.Register(n"/audio/misc");
     }
 
-    protected cb func OnVarModified(groupPath: CName, varName: CName, varType: ConfigVarType, reason: ConfigChangeReason) {
+    public cb func OnVarModified(groupPath: CName, varName: CName, varType: ConfigVarType, reason: ConfigChangeReason) {
         if Equals(groupPath, n"/audio/misc")
         && Equals(varName, n"MuteInBackground")
         && Equals(reason, ConfigChangeReason.Accepted) {

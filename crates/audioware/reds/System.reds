@@ -4,13 +4,13 @@ public class AudiowareSystem extends ScriptableSystem {}
 
 class LifecycleSubSystem extends ScriptableSystem {
     private let onMenu: ref<CallbackHandle>;
-    private func OnAttach() -> Void {
+    public func OnAttach() -> Void {
         OnGameSystemAttach();
         this.onMenu = GameInstance.GetBlackboardSystem(this.GetGameInstance())
         .Get(GetAllBlackboardDefs().UI_System)
         .RegisterListenerBool(GetAllBlackboardDefs().UI_System.IsInMenu, this, n"OnMenu");
     }
-    private func OnDetach() -> Void {
+    public func OnDetach() -> Void {
         OnGameSystemDetach();
         if IsDefined(this.onMenu) {
             GameInstance.GetBlackboardSystem(this.GetGameInstance())
@@ -33,7 +33,7 @@ class LifecycleSubSystem extends ScriptableSystem {
 class VolumeSubSystem extends ScriptableSystem {
     private let settingsListener: ref<VolumeSettingsListener>;
     private let miscListener: ref<MiscSettingsListener>;
-    private func OnAttach() -> Void {
+    public func OnAttach() -> Void {
         this.settingsListener = new VolumeSettingsListener();
         this.settingsListener.Initialize(this.GetGameInstance());
         this.settingsListener.Start();
@@ -42,7 +42,7 @@ class VolumeSubSystem extends ScriptableSystem {
         this.miscListener.Initialize(this.GetGameInstance());
         this.miscListener.Start();
     }
-    private func OnDetach() -> Void {
+    public func OnDetach() -> Void {
         this.settingsListener = null;
         this.miscListener = null;
     }
@@ -52,7 +52,7 @@ class SettingsSubSystem extends ScriptableSystem {
     private let playerReverbListener: ref<CallbackHandle>;
     private let playerPresetListener: ref<CallbackHandle>;
     private let swimListener: ref<CallbackHandle>;
-    private func OnAttach() -> Void {
+    public func OnAttach() -> Void {
         let system: ref<BlackboardSystem> = GameInstance.GetBlackboardSystem(this.GetGameInstance());
         let definitions: ref<AllBlackboardDefinitions> = GetAllBlackboardDefs();
         let audio: ref<IBlackboard> = system.Get(definitions.Audioware_Settings);
@@ -61,7 +61,7 @@ class SettingsSubSystem extends ScriptableSystem {
         this.playerPresetListener = audio
         .RegisterListenerInt(definitions.Audioware_Settings.AudioPreset, this, n"OnPlayerPreset", false);
     }
-    private func OnDetach() -> Void {
+    public func OnDetach() -> Void {
         let system: ref<BlackboardSystem> = GameInstance.GetBlackboardSystem(this.GetGameInstance());
         let definitions: ref<AllBlackboardDefinitions> = GetAllBlackboardDefs();
         let audio: ref<IBlackboard> = system.Get(definitions.Audioware_Settings);
@@ -107,7 +107,7 @@ class SubtitleSubSystem extends ScriptableSystem {
 
     private let menuListener: ref<CallbackHandle>;
 
-    private func OnAttach() -> Void {
+    public func OnAttach() -> Void {
         let system: ref<BlackboardSystem> = GameInstance.GetBlackboardSystem(this.GetGameInstance());
         let definitions: ref<AllBlackboardDefinitions> = GetAllBlackboardDefs();
         let ui: ref<IBlackboard> = system.Get(definitions.UI_System);
@@ -115,7 +115,7 @@ class SubtitleSubSystem extends ScriptableSystem {
         .RegisterListenerBool(definitions.UI_System.IsInMenu, this, n"OnInMenu");
     }
 
-    private func OnDetach() -> Void {
+    public func OnDetach() -> Void {
         this.CancelHideSubtitle();
         let system: ref<BlackboardSystem> = GameInstance.GetBlackboardSystem(this.GetGameInstance());
         let definitions: ref<AllBlackboardDefinitions> = GetAllBlackboardDefs();
