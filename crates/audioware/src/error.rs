@@ -23,6 +23,8 @@ pub enum Error {
     Engine { source: EngineError },
     #[snafu(display("Scene error: {source}"))]
     Scene { source: SceneError },
+    #[snafu(display("Validation error: {source}"))]
+    Parameter { source: ParameterError },
     #[snafu(display("Validation error:\n{}", errors.iter().map(|e| format!("- {e}")).collect::<Vec<_>>().join("\n")))]
     Validation {
         errors: Vec<audioware_core::error::ValidationError>,
@@ -37,6 +39,8 @@ pub enum InternalError {
     Contention { origin: &'static str },
     #[snafu(display("{origin} cannot be initialized more than once"))]
     Init { origin: &'static str },
+    #[snafu(display("{which} is not available"))]
+    Missing { which: &'static str },
 }
 
 #[derive(Debug, Snafu)]
@@ -74,7 +78,7 @@ pub enum SceneError {
 
 #[derive(Debug, Snafu)]
 #[allow(clippy::enum_variant_names)]
-pub enum ValidationError {
+pub enum ParameterError {
     #[snafu(display("tag_name cannot be empty or n\"None\"."))]
     InvalidTagName,
     #[snafu(display("entity_id cannot be undefined or V."))]
@@ -104,6 +108,12 @@ impl From<ResourceLimitReached> for Error {
 impl From<SceneError> for Error {
     fn from(source: SceneError) -> Self {
         Self::Scene { source }
+    }
+}
+
+impl From<ParameterError> for Error {
+    fn from(source: ParameterError) -> Self {
+        Self::Parameter { source }
     }
 }
 

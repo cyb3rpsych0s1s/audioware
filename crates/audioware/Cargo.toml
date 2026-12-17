@@ -21,15 +21,14 @@ cpal = "0.18.1"
 crossbeam = { version = "0.8.4", features = ["crossbeam-channel"] }
 dashmap = { version = "6.2.1", features = ["inline", "rayon"] }
 either.workspace = true
-glam = { workspace = true, features = ["mint"] }
-humantime.workspace = true
+glam = { workspace = true, features = ["mint-05"] }
 kira.workspace = true
 mint = { version = "0.5.9" }
-parking_lot = "0.12.4"
+parking_lot = "0.13"
 red4ext-rs.workspace = true
 rust-ini = "0.21.1"
 snafu.workspace = true
-windows = {version = "0.62.2", features = ["Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader"]}
+windows = {version = "0.101", features = ["Win32_UI_WindowsAndMessaging", "Win32_System_LibraryLoader"]}
 debug-ignore = "1.0.5"
 hotpath = { workspace = true }
 

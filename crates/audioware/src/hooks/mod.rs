@@ -22,10 +22,6 @@ mod save_handling_controller;
 mod events;
 #[cfg(feature = "research")]
 mod onscreen_vo;
-#[cfg(feature = "research")]
-mod script_audio_player;
-#[cfg(feature = "research")]
-mod vo;
 
 pub fn attach(env: &SdkEnv) {
     #[cfg(all(debug_assertions, feature = "research", feature = "redengine"))]
@@ -45,7 +41,6 @@ pub fn attach(env: &SdkEnv) {
     #[cfg(feature = "research")]
     {
         onscreen_vo::attach_hook(env);
-        script_audio_player::attach_hooks(env);
     }
 
     #[cfg(debug_assertions)]
@@ -55,7 +50,6 @@ pub fn attach(env: &SdkEnv) {
     {
         // events::audio::attach_hook(env); // 🌊
         events::vehicle_audio::attach_hook(env);
-        // events::dialog_line_end::attach_hook(env);
         // events::dialog_line::attach_hook(env);
         events::weapon::attach_hook(env);
         events::trigger::attach_hooks(env);
@@ -82,7 +76,6 @@ pub fn detach(env: &SdkEnv) {
     #[cfg(feature = "research")]
     {
         onscreen_vo::detach_hook(env);
-        script_audio_player::detach_hooks(env);
     }
 
     #[cfg(debug_assertions)]
@@ -92,7 +85,6 @@ pub fn detach(env: &SdkEnv) {
     {
         // events::audio::detach_hook(env); // 🌊
         events::vehicle_audio::detach_hook(env);
-        // events::dialog_line_end::detach_hook(env);
         // events::dialog_line::detach_hook(env);
         events::weapon::detach_hook(env);
         events::trigger::detach_hooks(env);
@@ -129,11 +121,9 @@ mod offsets {
     #[cfg(all(debug_assertions, feature = "research", feature = "redengine"))]
     pub const AUDIOINTERFACE_POST_EVENT: u32                    = 0xB6131578;   // 0x140130B84 (2.31)
     pub const SOUNDENGINE_POST_EVENT: u32                       = 0x594613D5;   // 0x140A30218 (2.31)
-    pub const SOUNDENGINE_POST_EVENT_ONESHOT: u32               = 0xEF7F1A37;   // 0x140A2F80C (2.31)
-    pub const SOUNDENGINE_EXTERNAL_EVENT_RES: u32               = 0xA9AA1CA7;   // 0x140A2F548 (2.31)
-    pub const SOUNDENGINE_SET_SWITCH: u32                       = 0xB03210CC;   // 0x1409E8B78 (2.31)
-    pub const SOUNDENGINE_SET_PARAMETER: u32                    = 0xEB171218;   // 0x1409E88E0 (2.31)
-    pub const SOUNDENGINE_SET_GLOBAL_PARAMETER: u32             = 0x2D61ABB;    // 0x1409DA450 (2.31)
+    pub const EVENTAPPLICATIONINTERFACE_SET_SWITCH: u32         = 0xB7AC15CB;   // 0x140A0DEF0 (2.51)
+    pub const EVENTAPPLICATIONINTERFACE_SET_PARAMETER: u32      = 0x9A1717;     // 0x140A0DF80 (2.51)
+    pub const SOUNDENGINE_SET_GLOBAL_PARAMETER: u32             = 0xB8D1AEA;    // 0x1409FBD60 (2.51)
     pub const AUDIOINTERNALEVENT_APPLY_ACTION: u32              = 0x3ECF1E9E;   // 0x1404418B0 (2.31)
     pub const CAMERACOMPONENT_OVERRIDE_AUDIO_LISTENERS: u32     = 0x519A1468;   // 0x14248078C (2.31)
     pub const CAMERACOMPONENT_ACTIVATE: u32                     = 0x55F51EAC;   // 0x1424808D8 (2.31)
@@ -143,14 +133,7 @@ mod offsets {
     mod natives {
         #[allow(dead_code, reason = "in 2.31, 0xC87F2007 actually points out to 0x1408A7E88 (see above)")]
         pub const INKLOGICCONTROLLER_QUEUE_EVENT: u32               = 0xC87F2007;   // 0x1408663B0 (2.3)
-        pub const VO_STORAGE_GET_VO_FILE: u32                       = 0x899C28D0;   // 0x140A93F84 (2.31)
         pub const ONSCREENVOPLAYERCONTROLLER_SHOWSUBTITLE: u32      = 0xFE3C1D52;   // 0x1404F42A0 (2.3)
-        pub const SCRIPTAUDIOPLAYER_PLAY_SINGLE: u32                = 0x90251060;   // 0x1406944E0 (2.3)
-        pub const SCRIPTAUDIOPLAYER_PLAY_THREE: u32                 = 0x8B616DE;    // 0x1421A25DC (2.3)
-        pub const SCRIPTAUDIOPLAYER_PLAY_UNIQUE_WITH_SEEK: u32      = 0xD02C1648;   // 0x1421A2644 (2.3)
-        pub const SCRIPTAUDIOPLAYER_STOP: u32                       = 0x92EC1070;   // 0x1421A272C (2.3)
-        pub const SCRIPTAUDIOPLAYER_SET_SWITCH: u32                 = 0x50D1298;    // 0x1421A26F4 (2.3)
-        pub const SCRIPTAUDIOPLAYER_SET_PARAMETER: u32              = 0x447413E4;   // 0x1421A26BC (2.3)
     }
     #[cfg(feature = "research")]
     pub use natives::*;
@@ -158,7 +141,6 @@ mod offsets {
     #[cfg(feature = "research")]
     mod events {
         pub const EVENT_DIALOGLINE: u32                             = 0x10E71E89;   // 0x1409C12A8 (2.12a)
-        pub const EVENT_DIALOGLINEEND: u32                          = 0x6F24331;    // 0x141188BF4 (2.12a)
         pub const VEHICLE_AUDIO_EVENT: u32                          = 0x69EF1461;   // 0x1418D4C44 (2.13)
         pub const AUDIO_EVENT: u32                                  = 0x10C412FD;   // 0x14065816C (2.13)
         pub const WEAPON_PRE_FIRE_EVENT: u32                        = 0x7BC51906;   // 0x140652AB4 (2.13)

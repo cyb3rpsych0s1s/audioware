@@ -24,9 +24,9 @@ pub trait ValidateFor<T> {
 /// and [kira::sound::streaming::StreamingSoundSettings].
 #[derive(Debug, Default, Deserialize, Clone)]
 pub struct Settings {
-    #[serde(with = "humantime_serde", default)]
+    #[serde(with = "crate::duration::optional", default)]
     pub start_time: Option<Duration>,
-    #[serde(with = "humantime_serde", default)]
+    #[serde(with = "crate::duration::optional", default)]
     pub start_position: Option<Duration>,
     pub volume: Option<Amplitude>,
     pub panning: Option<f32>,
@@ -120,9 +120,9 @@ where
 /// for [kira::sound::Region].
 #[derive(Debug, Deserialize, Clone)]
 pub struct Region {
-    #[serde(with = "humantime_serde", default)]
+    #[serde(with = "crate::duration::optional", default)]
     pub starts: Option<Duration>,
-    #[serde(with = "humantime_serde", default)]
+    #[serde(with = "crate::duration::optional", default)]
     pub ends: Option<Duration>,
 }
 
@@ -209,9 +209,9 @@ where
 /// Deserialization type for [kira::Tween].
 #[derive(Debug, Deserialize, Clone)]
 pub struct Interpolation {
-    #[serde(with = "humantime_serde", default)]
+    #[serde(with = "crate::duration::optional", default)]
     pub start_time: Option<Duration>,
-    #[serde(with = "humantime_serde")]
+    #[serde(with = "crate::duration::required")]
     pub duration: Duration,
     #[serde(flatten)]
     pub easing: kira::Easing,
@@ -420,21 +420,21 @@ mod tests {
 
         #[test_case(r##"120ms"##; "valid milliseconds duration")]
         fn valid_ms(yaml: &str) {
-            let settings = humantime::parse_duration(yaml);
+            let settings = crate::duration::parse(yaml);
             dbg!("{}", &settings);
             assert!(settings.is_ok());
         }
 
         #[test_case(r##"9s"##; "valid seconds duration")]
         fn valid_s(yaml: &str) {
-            let settings = humantime::parse_duration(yaml);
+            let settings = crate::duration::parse(yaml);
             dbg!("{}", &settings);
             assert!(settings.is_ok());
         }
 
         #[test_case(r##"1.2s"## ; "valid seconds expressed in floating-point duration")]
         fn valid_fp(yaml: &str) {
-            let settings = humantime::parse_duration(yaml);
+            let settings = crate::duration::parse(yaml);
             dbg!("{}", &settings);
             assert!(settings.is_ok());
         }
@@ -471,7 +471,7 @@ mod tests {
         duration: 9s
         InPowi: 2"## ; "complex settings")]
     fn settings(yaml: &str) {
-        let settings = serde_yaml::from_str::<HashMap<String, Settings>>(yaml);
+        let settings = serde_saphyr::from_str::<HashMap<String, Settings>>(yaml);
         dbg!("{}", &settings);
         assert!(settings.is_ok());
     }

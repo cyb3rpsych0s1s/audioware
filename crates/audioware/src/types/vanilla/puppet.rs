@@ -563,7 +563,7 @@ unsafe impl NativeRepr for DelayId {
 }
 
 #[derive(Clone, Copy)]
-#[repr(C, align(4))]
+#[repr(C)]
 pub struct CachedBoolValue {
     pub _padding0: [u8; 0x3],
 }
@@ -581,7 +581,7 @@ pub struct MovePoliciesComponent {
     pub _padding1: [u8; 0x23],
     pub is_enabled: bool,    // 0x8B
     pub is_replicable: bool, // 0x8C
-    pub _padding2: [u8; 0x553],
+    pub _padding2: [u8; 0x573],
 }
 
 unsafe impl ScriptClass for MovePoliciesComponent {
