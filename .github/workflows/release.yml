@@ -32,6 +32,7 @@ jobs:
     runs-on: windows-latest
     needs: [gaming, modding]
     steps:
+      - uses: actions/checkout@v7
       - name: Validate release version
         run: if (($env:GITHUB_REF_NAME -replace '^(v|rc|beta|alpha)', '') -ne (Select-String '^version = "([^"]+)"' Cargo.toml).Matches.Groups[1].Value) { throw "Git tag version does not match Cargo.toml" }
       - name: Download artifact
