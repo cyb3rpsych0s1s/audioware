@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["DuplicateKeyPolicy","MergeKeyPolicy","NonFiniteFloatPolicy"],"struct":["AliasLimits","Options"],"type":["BudgetReportCallback"]};

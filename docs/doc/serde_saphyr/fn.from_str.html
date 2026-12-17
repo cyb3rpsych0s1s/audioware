@@ -1,0 +1,52 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Deserialize any `T: serde::de::Deserialize&#60;&#39;de&#62;` directly from a YAML string."><title>from_str in serde_saphyr - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="serde_saphyr" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.1 (20ddd0171 2026-11-25)" data-channel="1.100.1" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">from_str</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../serde_saphyr/index.html">serde_<wbr>saphyr</a><span class="version">3.1.0</span></h2></div><div class="sidebar-elems"><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">serde_saphyr</a></div><h1>Function <span class="fn">from_<wbr>str</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/serde_saphyr/de/api.rs.html#90-95">Source</a> </span></div><pre class="rust item-decl"><code>pub fn from_str&lt;'de, T&gt;(input: &amp;'de <a class="primitive" href="https://doc.rust-lang.org/1.100.1/std/primitive.str.html">str</a>) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.1/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;T, <a class="enum" href="enum.Error.html" title="enum serde_saphyr::Error">Error</a>&gt;<div class="where">where
+    T: <a class="trait" href="../serde_core/de/trait.Deserialize.html" title="trait serde_core::de::Deserialize">Deserialize</a>&lt;'de&gt;,</div></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Deserialize any <code>T: serde::de::Deserialize&lt;'de&gt;</code> directly from a YAML string.</p>
+<p>This is the simplest entry point; it parses a single YAML document. If the
+input contains multiple documents, this returns an error advising to use
+<a href="fn.from_str_multiple.html" title="fn serde_saphyr::from_str_multiple"><code>from_str_multiple</code></a> or <a href="fn.from_str_multiple_with_options.html" title="fn serde_saphyr::from_str_multiple_with_options"><code>from_str_multiple_with_options</code></a>.</p>
+<p>This function supports both owned types (like <code>String</code>) and borrowed types
+(like <code>&amp;str</code>). For borrowed types, the deserialized value’s lifetime is tied
+to the input string’s lifetime.</p>
+<p><strong>Note</strong>: Borrowing only works for simple plain scalars that don’t require
+any transformation (no multi-line folding, no escape processing). For
+transformed strings, deserialization to <code>&amp;str</code> will fail with a helpful
+error message suggesting to use <code>String</code> or <code>Cow&lt;str&gt;</code> instead.</p>
+<p>Example: read a small <code>Config</code> structure from a YAML string.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Debug, Deserialize, PartialEq)]
+</span><span class="kw">struct </span>Config {
+    name: String,
+    enabled: bool,
+    retries: i32,
+}
+
+<span class="kw">let </span>yaml = <span class="string">r#"
+    name: My Application
+    enabled: true
+    retries: 5
+"#</span>;
+
+<span class="kw">let </span>cfg: Config = serde_saphyr::from_str(yaml).unwrap();
+<span class="macro">assert!</span>(cfg.enabled);</code></pre></div>
+<p>Example: read a structure with borrowed string fields.</p>
+<p>Borrowed strings are supported when deserializing from an in-memory input (<code>from_str</code> / <code>from_slice</code>),
+and only when the scalar exists verbatim in the input (i.e., no escape processing, folding, or other
+normalization is required). If the YAML scalar requires transformation, deserializing into <code>&amp;str</code>
+fails with an error suggesting <code>String</code> or <code>Cow&lt;str&gt;</code>.</p>
+<p>Note: reader-based entry points like <a href="fn.from_reader.html" title="fn serde_saphyr::from_reader"><code>from_reader</code></a> require <code>DeserializeOwned</code> and therefore cannot
+return values that borrow from the input.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Debug, Deserialize, PartialEq)]
+</span><span class="kw">struct </span>Data&lt;<span class="lifetime">'a</span>&gt; {
+    name: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>str,
+    value: i32,
+}
+
+<span class="kw">let </span>yaml = <span class="string">"name: hello\nvalue: 42\n"</span>;
+
+<span class="kw">let </span>data: Data = serde_saphyr::from_str(yaml).unwrap();
+<span class="macro">assert_eq!</span>(data.name, <span class="string">"hello"</span>);
+<span class="macro">assert_eq!</span>(data.value, <span class="number">42</span>);</code></pre></div></div></details></section></div></main></body></html>

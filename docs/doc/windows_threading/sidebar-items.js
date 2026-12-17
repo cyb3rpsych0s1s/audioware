@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["Priority"],"fn":["for_each","sleep","submit","submit_after","submit_with_priority","thread_id"],"struct":["Pool","Scope"]};

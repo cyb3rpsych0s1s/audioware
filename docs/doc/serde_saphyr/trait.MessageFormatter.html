@@ -1,0 +1,75 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Formats error messages (not including locations/snippets)."><title>MessageFormatter in serde_saphyr - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="serde_saphyr" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.1 (20ddd0171 2026-11-25)" data-channel="1.100.1" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc trait"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">MessageFormatter</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../serde_saphyr/index.html">serde_<wbr>saphyr</a><span class="version">3.1.0</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">Message<wbr>Formatter</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#example" title="Example">Example</a></li></ul><h3><a href="#required-methods">Required Methods</a></h3><ul class="block"><li><a href="#tymethod.format_message" title="format_message">format_message</a></li></ul><h3><a href="#provided-methods">Provided Methods</a></h3><ul class="block"><li><a href="#method.format_standalone_message" title="format_standalone_message">format_standalone_message</a></li><li><a href="#method.localizer" title="localizer">localizer</a></li></ul><h3><a href="#implementors">Implementors</a></h3></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">In crate serde_<wbr>saphyr</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">serde_saphyr</a></div><h1>Trait <span class="trait">Message<wbr>Formatter</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/serde_saphyr/de/error.rs.html#83-139">Source</a> </span></div><pre class="rust item-decl"><code>pub trait MessageFormatter {
+    // Required method
+    fn <a href="#tymethod.format_message" class="fn">format_message</a>&lt;'a&gt;(&amp;self, err: &amp;'a <a class="enum" href="enum.Error.html" title="enum serde_saphyr::Error">Error</a>) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.1/alloc/borrow/enum.Cow.html" title="enum alloc::borrow::Cow">Cow</a>&lt;'a, <a class="primitive" href="https://doc.rust-lang.org/1.100.1/std/primitive.str.html">str</a>&gt;;
+
+    // Provided methods
+    fn <a href="#method.localizer" class="fn">localizer</a>(&amp;self) -&gt; &amp;dyn <a class="trait" href="trait.Localizer.html" title="trait serde_saphyr::Localizer">Localizer</a> { ... }
+<span class="item-spacer"></span>    fn <a href="#method.format_standalone_message" class="fn">format_standalone_message</a>&lt;'a&gt;(&amp;self, err: &amp;'a <a class="enum" href="enum.Error.html" title="enum serde_saphyr::Error">Error</a>) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.1/alloc/borrow/enum.Cow.html" title="enum alloc::borrow::Cow">Cow</a>&lt;'a, <a class="primitive" href="https://doc.rust-lang.org/1.100.1/std/primitive.str.html">str</a>&gt; { ... }
+}</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Formats error <em>messages</em> (not including locations/snippets).</p>
+<p>This is the core customization hook for deferred rendering. The error value remains
+structured data; the formatter decides what message text to show (developer-oriented,
+user-oriented, localized, etc.).</p>
+<p>Important: implementations must NOT call <code>err.to_string()</code> / <code>Display</code> for <code>Error</code> to
+avoid recursion once <code>Display</code> delegates to <code>Error::render()</code>.</p>
+<h2 id="example"><a class="doc-anchor" href="#example">§</a>Example</h2>
+<p>Override a couple of messages, returning <code>Cow::Borrowed</code> for a fixed string and
+<code>Cow::Owned</code> for a formatted message, while delegating all other cases to
+<code>UserMessageFormatter</code>.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde_saphyr::{Error, Location, MessageFormatter, UserMessageFormatter};
+<span class="kw">use </span>std::borrow::Cow;
+
+<span class="kw">struct </span>PoliteFormatter;
+
+<span class="kw">impl </span>MessageFormatter <span class="kw">for </span>PoliteFormatter {
+    <span class="kw">fn </span>format_message&lt;<span class="lifetime">'a</span>&gt;(<span class="kw-2">&amp;</span><span class="self">self</span>, err: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>Error) -&gt; Cow&lt;<span class="lifetime">'a</span>, str&gt; {
+        <span class="comment">// `UserMessageFormatter` is a zero-sized type, so it is cheap to instantiate.
+        </span><span class="kw">let </span>fallback = UserMessageFormatter;
+
+        <span class="kw">match </span>err {
+            <span class="comment">// Fixed string =&gt; `Cow::Borrowed`
+            </span>Error::Eof { .. } =&gt; Cow::Borrowed(<span class="string">"could you please provide a YAML document?"</span>),
+
+            <span class="comment">// Formatted string =&gt; `Cow::Owned`
+            </span>Error::UnknownAnchor { .. } =&gt; {
+                Cow::Borrowed(<span class="string">"sorry but unknown reference"</span>)
+            }
+
+            <span class="comment">// Everything else =&gt; delegate
+            </span><span class="kw">_ </span>=&gt; fallback.format_message(err),
+        }
+    }
+}
+
+<span class="kw">let </span>err = serde_saphyr::from_str::&lt;String&gt;(<span class="string">""</span>).unwrap_err();
+<span class="macro">assert!</span>(err.render_with_formatter(<span class="kw-2">&amp;</span>PoliteFormatter).contains(<span class="string">"please provide"</span>));
+
+<span class="kw">let </span>err = Error::UnknownAnchor {
+    location: Location::UNKNOWN,
+};
+<span class="macro">assert!</span>(err
+    .render_with_formatter(<span class="kw-2">&amp;</span>PoliteFormatter)
+    .contains(<span class="string">"unknown reference"</span>));</code></pre></div></div></details><h2 id="required-methods" class="section-header">Required Methods<a href="#required-methods" class="anchor">§</a></h2><div class="methods"><details class="toggle method-toggle" open><summary><section id="tymethod.format_message" class="method"><a class="src rightside" href="../src/serde_saphyr/de/error.rs.html#108">Source</a><h4 class="code-header">fn <a href="#tymethod.format_message" class="fn">format_message</a>&lt;'a&gt;(&amp;self, err: &amp;'a <a class="enum" href="enum.Error.html" title="enum serde_saphyr::Error">Error</a>) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.1/alloc/borrow/enum.Cow.html" title="enum alloc::borrow::Cow">Cow</a>&lt;'a, <a class="primitive" href="https://doc.rust-lang.org/1.100.1/std/primitive.str.html">str</a>&gt;</h4></section></summary><div class="docblock"><p>Return the message text for <code>err</code>.</p>
+<p>The returned string should NOT include location suffixes like
+<code>"at line X, column Y"</code>; those are added by the renderer.</p>
+<p>Rendering entrypoints unwrap <a href="enum.Error.html#variant.AliasError" title="variant serde_saphyr::Error::AliasError"><code>Error::AliasError</code></a> and <a href="enum.Error.html#variant.WithSnippet" title="variant serde_saphyr::Error::WithSnippet"><code>Error::WithSnippet</code></a> before
+calling this method, so the formatter receives the original error. Alias locations
+are composed separately by the renderer.</p>
+<p>Rendering entrypoints such as <a href="enum.Error.html#method.render" title="method serde_saphyr::Error::render"><code>Error::render</code></a> neutralize control characters in
+this text before composing their own layout. Implementations should therefore not
+use control characters, including line breaks, for message layout.</p>
+<p>Calling this low-level method directly bypasses that rendering boundary. Before
+writing its result to a terminal or log, sanitize it with
+<a href="https://doc.rust-lang.org/1.100.1/std/primitive.str.html#method.escape_debug" title="method str::escape_debug"><code>str::escape_debug</code></a> or an equivalent encoding.</p>
+</div></details></div><h2 id="provided-methods" class="section-header">Provided Methods<a href="#provided-methods" class="anchor">§</a></h2><div class="methods"><details class="toggle method-toggle" open><summary><section id="method.localizer" class="method"><a class="src rightside" href="../src/serde_saphyr/de/error.rs.html#88-90">Source</a><h4 class="code-header">fn <a href="#method.localizer" class="fn">localizer</a>(&amp;self) -&gt; &amp;dyn <a class="trait" href="trait.Localizer.html" title="trait serde_saphyr::Localizer">Localizer</a></h4></section></summary><div class="docblock"><p>Return the <a href="trait.Localizer.html" title="trait serde_saphyr::Localizer"><code>Localizer</code></a> used by the renderer.</p>
+<p>This controls wording that is produced outside of <a href="trait.MessageFormatter.html#tymethod.format_message" title="method serde_saphyr::MessageFormatter::format_message"><code>MessageFormatter::format_message</code></a>,
+such as location suffixes and snippet/validation labels.</p>
+</div></details><details class="toggle method-toggle" open><summary><section id="method.format_standalone_message" class="method"><a class="src rightside" href="../src/serde_saphyr/de/error.rs.html#120-122">Source</a><h4 class="code-header">fn <a href="#method.format_standalone_message" class="fn">format_standalone_message</a>&lt;'a&gt;(&amp;self, err: &amp;'a <a class="enum" href="enum.Error.html" title="enum serde_saphyr::Error">Error</a>) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.1/alloc/borrow/enum.Cow.html" title="enum alloc::borrow::Cow">Cow</a>&lt;'a, <a class="primitive" href="https://doc.rust-lang.org/1.100.1/std/primitive.str.html">str</a>&gt;</h4></section></summary><div class="docblock"><p>Return the complete message for a standalone diagnostic, such as a Miette report,
+that does not retain the original error’s source chain.</p>
+<p>The default preserves <a href="trait.MessageFormatter.html#tymethod.format_message" title="method serde_saphyr::MessageFormatter::format_message"><code>Self::format_message</code></a> unchanged. Built-in formatters
+also include I/O causes here. Custom formatters control whether to include,
+translate, or omit those details; delegate this hook to a built-in formatter
+when its standalone behavior is desired for fallback cases.</p>
+<p>The same wrapper-unwrapping and sanitization rules as <a href="trait.MessageFormatter.html#tymethod.format_message" title="method serde_saphyr::MessageFormatter::format_message"><code>Self::format_message</code></a>
+apply. Ordinary <a href="enum.Error.html#method.render" title="method serde_saphyr::Error::render"><code>Error::render</code></a> and <code>Display</code> still use <code>format_message</code>.</p>
+</div></details></div><h2 id="dyn-compatibility" class="section-header">Dyn Compatibility<a href="#dyn-compatibility" class="anchor">§</a></h2><div class="dyn-compatibility-info"><p>This trait <b>is</b> <a href="https://doc.rust-lang.org/1.100.1/reference/items/traits.html#dyn-compatibility">dyn compatible</a>.</p><p><i>In older versions of Rust, dyn compatibility was called "object safety".</i></p></div><h2 id="implementors" class="section-header">Implementors<a href="#implementors" class="anchor">§</a></h2><div id="implementors-list"><div class="negative-marker"></div><section id="impl-MessageFormatter-for-DefaultMessageFormatter" class="impl"><a class="src rightside" href="../src/serde_saphyr/de/message_formatters.rs.html#454-467">Source</a><a href="#impl-MessageFormatter-for-DefaultMessageFormatter" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="trait.MessageFormatter.html" title="trait serde_saphyr::MessageFormatter">MessageFormatter</a> for <a class="struct" href="struct.DefaultMessageFormatter.html" title="struct serde_saphyr::DefaultMessageFormatter">DefaultMessageFormatter</a></h3></section><section id="impl-MessageFormatter-for-UserMessageFormatter" class="impl"><a class="src rightside" href="../src/serde_saphyr/de/message_formatters.rs.html#614-627">Source</a><a href="#impl-MessageFormatter-for-UserMessageFormatter" class="anchor">§</a><h3 class="code-header">impl <a class="trait" href="trait.MessageFormatter.html" title="trait serde_saphyr::MessageFormatter">MessageFormatter</a> for <a class="struct" href="struct.UserMessageFormatter.html" title="struct serde_saphyr::UserMessageFormatter">UserMessageFormatter</a></h3></section></div><script src="../trait.impl/serde_saphyr/de/error/trait.MessageFormatter.js" async></script></section></div></main></body></html>

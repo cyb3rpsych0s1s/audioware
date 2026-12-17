@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["ExternalMessageSource"],"static":["DEFAULT_ENGLISH_LOCALIZER"],"struct":["DefaultEnglishLocalizer","ExternalMessage"],"trait":["Localizer"]};

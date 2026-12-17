@@ -1,0 +1,56 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Callback used to resolve `!include` directives during parsing."><title>IncludeResolver in serde_saphyr - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="serde_saphyr" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.1 (20ddd0171 2026-11-25)" data-channel="1.100.1" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc type"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">IncludeResolver</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../serde_saphyr/index.html">serde_<wbr>saphyr</a><span class="version">3.1.0</span></h2></div><div class="sidebar-elems"><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">serde_saphyr</a></div><h1>Type Alias <span class="type">Include<wbr>Resolver</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/serde_saphyr/de/input_source.rs.html#264-265">Source</a> </span></div><pre class="rust item-decl"><code>pub type IncludeResolver&lt;'a&gt; = dyn <a class="trait" href="https://doc.rust-lang.org/1.100.1/core/ops/function/trait.FnMut.html" title="trait core::ops::function::FnMut">FnMut</a>(<a class="struct" href="struct.IncludeRequest.html" title="struct serde_saphyr::IncludeRequest">IncludeRequest</a>&lt;'_&gt;) -&gt; <a class="enum" href="https://doc.rust-lang.org/1.100.1/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;<a class="struct" href="struct.ResolvedInclude.html" title="struct serde_saphyr::ResolvedInclude">ResolvedInclude</a>, <a class="enum" href="enum.IncludeResolveError.html" title="enum serde_saphyr::IncludeResolveError">IncludeResolveError</a>&gt; + 'a;</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Callback used to resolve <code>!include</code> directives during parsing.</p>
+<p>The resolver receives an <a href="struct.IncludeRequest.html" title="struct serde_saphyr::IncludeRequest"><code>IncludeRequest</code></a> describing what was requested, from which
+source it originated, and where in the source file the directive was encountered. It must
+either return a <a href="struct.ResolvedInclude.html" title="struct serde_saphyr::ResolvedInclude"><code>ResolvedInclude</code></a> with a stable <code>id</code>, human-friendly <code>name</code>, and the
+replacement <a href="enum.InputSource.html" title="enum serde_saphyr::InputSource"><code>InputSource</code></a>, or fail with <a href="enum.IncludeResolveError.html" title="enum serde_saphyr::IncludeResolveError"><code>IncludeResolveError</code></a>.</p>
+<p>The <code>id</code> should uniquely identify the underlying resource after any normalization you need
+(for example, a canonical filesystem path or a normalized URL). <code>serde-saphyr</code> uses this
+identifier for include-stack tracking and cycle detection. The <code>name</code> is intended for error
+messages and can be more user-friendly.</p>
+<p>Resolvers may return:</p>
+<ul>
+<li><a href="enum.InputSource.html#variant.Text" title="variant serde_saphyr::InputSource::Text"><code>InputSource::Text</code></a> for ordinary in-memory YAML,</li>
+<li><a href="enum.InputSource.html#variant.AnchoredText" title="variant serde_saphyr::InputSource::AnchoredText"><code>InputSource::AnchoredText</code></a> when the include should behave as if a specific anchor was
+the first parsed node, or</li>
+<li><a href="enum.InputSource.html#variant.Reader" title="variant serde_saphyr::InputSource::Reader"><code>InputSource::Reader</code></a> when content should be streamed from an owned reader.</li>
+</ul>
+<p>A resolver is invoked lazily, when a <code>!include</code> tag is encountered. Because the type is
+<code>FnMut</code>, the callback may keep state such as caches, metrics, or a virtual file map.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+<span class="kw">use </span>serde_saphyr::{
+    from_str_with_options, options, IncludeRequest, IncludeResolveError, InputSource,
+    ResolvedInclude,
+};
+
+<span class="attr">#[derive(Debug, Deserialize, PartialEq)]
+</span><span class="kw">struct </span>Config {
+    users: Vec&lt;User&gt;,
+}
+
+<span class="attr">#[derive(Debug, Deserialize, PartialEq)]
+</span><span class="kw">struct </span>User {
+    name: String,
+}
+
+<span class="kw">let </span>root_yaml = <span class="string">"users: !include virtual://users.yaml\n"</span>;
+<span class="kw">let </span>users_yaml = <span class="string">"- name: Alice\n- name: Bob\n"</span>;
+
+<span class="kw">let </span>options = <span class="macro">options!</span> {}.with_include_resolver(|req: IncludeRequest&lt;<span class="lifetime">'_</span>&gt;| {
+    <span class="macro">assert_eq!</span>(req.spec, <span class="string">"virtual://users.yaml"</span>);
+    <span class="macro">assert_eq!</span>(req.from_name, <span class="string">"&lt;input&gt;"</span>);
+
+    <span class="kw">if </span>req.spec == <span class="string">"virtual://users.yaml" </span>{
+        <span class="prelude-val">Ok</span>(ResolvedInclude::new(
+            req.spec,
+            <span class="string">"virtual users"</span>,
+            InputSource::from_string(users_yaml.to_owned()),
+        ))
+    } <span class="kw">else </span>{
+        <span class="prelude-val">Err</span>(IncludeResolveError::Message(<span class="macro">format!</span>(<span class="string">"unknown include: {}"</span>, req.spec)))
+    }
+});
+
+<span class="kw">let </span>config: Config = from_str_with_options(root_yaml, options).unwrap();
+<span class="macro">assert_eq!</span>(config.users.len(), <span class="number">2</span>);
+<span class="macro">assert_eq!</span>(config.users[<span class="number">0</span>].name, <span class="string">"Alice"</span>);</code></pre></div></div></details></section></div></main></body></html>

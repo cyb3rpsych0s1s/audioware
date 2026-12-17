@@ -1,0 +1,101 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Create an iterator over YAML documents from any `std::io::Read`, with configurable options."><title>read_with_options in serde_saphyr - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="serde_saphyr" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.1 (20ddd0171 2026-11-25)" data-channel="1.100.1" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc fn"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">read_with_options</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../serde_saphyr/index.html">serde_<wbr>saphyr</a><span class="version">3.1.0</span></h2></div><div class="sidebar-elems"><section id="rustdoc-toc"><h2 class="location"><a href="#">read_<wbr>with_<wbr>options</a></h2><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#error-recovery" title="Error recovery">Error recovery</a></li></ul></section><div id="rustdoc-modnav"><h2 class="in-crate"><a href="index.html">In crate serde_<wbr>saphyr</a></h2></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">serde_saphyr</a></div><h1>Function <span class="fn">read_<wbr>with_<wbr>options</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/serde_saphyr/de/api.rs.html#1063-1115">Source</a> </span></div><pre class="rust item-decl"><code>pub fn read_with_options&lt;'a, R, T&gt;(
+    reader: <a class="primitive" href="https://doc.rust-lang.org/1.100.1/std/primitive.reference.html">&amp;'a mut R</a>,
+    options: <a class="struct" href="struct.Options.html" title="struct serde_saphyr::Options">Options</a>,
+) -&gt; impl <a class="trait" href="https://doc.rust-lang.org/1.100.1/core/iter/traits/iterator/trait.Iterator.html" title="trait core::iter::traits::iterator::Iterator">Iterator</a>&lt;Item = <a class="enum" href="https://doc.rust-lang.org/1.100.1/core/result/enum.Result.html" title="enum core::result::Result">Result</a>&lt;T, <a class="enum" href="enum.Error.html" title="enum serde_saphyr::Error">Error</a>&gt;&gt; + 'a<div class="where">where
+    R: <a class="trait" href="https://doc.rust-lang.org/1.100.1/alloc/io/read/trait.Read.html" title="trait alloc::io::read::Read">Read</a> + 'a,
+    T: <a class="trait" href="../serde_core/de/trait.DeserializeOwned.html" title="trait serde_core::de::DeserializeOwned">DeserializeOwned</a> + 'a,</div></code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Create an iterator over YAML documents from any <code>std::io::Read</code>, with configurable options.</p>
+<p>This is the multi-document counterpart to <a href="fn.from_reader_with_options.html" title="fn serde_saphyr::from_reader_with_options"><code>from_reader_with_options</code></a>. It does not load
+the entire input into memory. Instead, it streams the reader, deserializing one document
+at a time into values of type <code>T</code>, yielding them through the returned iterator. Documents
+that are empty, untagged null-like, or tagged <code>!!null</code> with a null spelling are skipped.
+With <code>DockerComposeWithNulls</code>, interpolated nulls are also skipped.
+Application-tagged roots are deserialized, even with null payloads.
+Like <a href="fn.from_reader_with_options.html" title="fn serde_saphyr::from_reader_with_options"><code>from_reader_with_options</code></a>, BOM-marked UTF-8, UTF-16LE, and UTF-16BE
+inputs are transcoded to UTF-8 internally before parsing. If no recognized
+BOM is present, the input bytes are treated as UTF-8.</p>
+<p>Generic parameters</p>
+<ul>
+<li><code>R</code>: the concrete reader type that implements <a href="https://doc.rust-lang.org/1.100.1/alloc/io/read/trait.Read.html" title="trait alloc::io::read::Read"><code>std::io::Read</code></a>. You rarely need to spell
+this out; it is almost always inferred from the <code>reader</code> value you pass in. When using
+turbofish, you can write <code>_</code> for this parameter to let the compiler infer it.</li>
+<li><code>T</code>: the type to deserialize each YAML document into. This must implement [<code>serde::de::DeserializeOwned</code>].</li>
+</ul>
+<p>Lifetimes</p>
+<ul>
+<li><code>'a</code>: the lifetime of the returned iterator. It is tied to the lifetime of the provided
+<code>reader</code> value because the iterator borrows internal state that references the reader.
+In practice, this means the iterator cannot outlive the reader it was created from.</li>
+</ul>
+<p>Limits and budget</p>
+<ul>
+<li>All parsing limits configured via <a href="struct.Options.html#structfield.budget" title="field serde_saphyr::Options::budget"><code>Options::budget</code></a> (such as maximum events, nodes,
+nesting depth, total scalar bytes, total comment bytes) are enforced while streaming. The
+reader input-byte cap is also enforced via <code>Budget::max_reader_input_bytes</code> (256 MiB by
+default). Set this to <code>None</code> if the stream may legitimately run without a fixed byte cap.</li>
+<li>Alias replay limits from <a href="struct.Options.html#structfield.alias_limits" title="field serde_saphyr::Options::alias_limits"><code>Options::alias_limits</code></a> are also enforced to mitigate alias bombs.</li>
+</ul>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Debug, Deserialize, PartialEq)]
+</span><span class="kw">struct </span>Simple { id: usize }
+
+<span class="kw">let </span>yaml = <span class="string">b"id: 1\n---\nid: 2\n"</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>reader = std::io::Cursor::new(<span class="kw-2">&amp;</span>yaml[..]);
+
+<span class="comment">// Type `T` is inferred from the collection target (Vec&lt;Simple&gt;).
+</span><span class="kw">let </span>values: Vec&lt;Simple&gt; = serde_saphyr::read(<span class="kw-2">&amp;mut </span>reader)
+    .map(|r| r.unwrap())
+    .collect();
+<span class="macro">assert_eq!</span>(values.len(), <span class="number">2</span>);
+<span class="macro">assert_eq!</span>(values[<span class="number">0</span>].id, <span class="number">1</span>);</code></pre></div>
+<p>Specifying only <code>T</code> with turbofish and letting <code>R</code> be inferred using <code>_</code>:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Debug, Deserialize, PartialEq)]
+</span><span class="kw">struct </span>Simple { id: usize }
+
+<span class="kw">let </span>yaml = <span class="string">b"id: 10\n---\nid: 20\n"</span>;
+<span class="kw">let </span><span class="kw-2">mut </span>reader = std::io::Cursor::new(<span class="kw-2">&amp;</span>yaml[..]);
+
+<span class="comment">// First turbofish parameter is R (reader type) which we let the compiler infer via `_`.
+</span><span class="kw">let </span>iter = serde_saphyr::read_with_options::&lt;<span class="kw">_</span>, Simple&gt;(<span class="kw-2">&amp;mut </span>reader, serde_saphyr::Options::default());
+<span class="kw">let </span>ids: Vec&lt;usize&gt; = iter.map(|res| res.unwrap().id).collect();
+<span class="macro">assert_eq!</span>(ids, <span class="macro">vec!</span>[<span class="number">10</span>, <span class="number">20</span>]);</code></pre></div><h2 id="error-recovery"><a class="doc-anchor" href="#error-recovery">§</a>Error recovery</h2>
+<p>After a syntax or deserialization error, calling <code>next()</code> again attempts to
+resume at the next recognizable document boundary. This also applies to
+errors at the root, such as a rejected tag or an unresolved <code>!include</code>.
+An indented <code>---</code> inside a block scalar remains part of its text. Subsequent
+errors retain their original source positions.</p>
+<p>A root <code>!include</code> must contain a single document. If it contains a second
+document, the iterator yields <a href="enum.Error.html#variant.MultipleDocuments" title="variant serde_saphyr::Error::MultipleDocuments"><code>Error::MultipleDocuments</code></a> and discards
+the included value. Recovery resumes in the outer stream.</p>
+<p>Invalid options, input I/O or decoding failures, and any budget breach end
+iteration. This includes per-document limits such as <code>Budget::max_nodes</code>.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span><span class="kw-2">mut </span>input = <span class="string">br#"one
+---
+"\q"
+---
+"\z"
+---
+four
+"#</span>.as_slice();
+<span class="kw">let </span><span class="kw-2">mut </span>docs = serde_saphyr::read_with_options::&lt;<span class="kw">_</span>, String&gt;(<span class="kw-2">&amp;mut </span>input, Default::default());
+<span class="macro">assert_eq!</span>(docs.next().unwrap().unwrap(), <span class="string">"one"</span>);
+<span class="macro">assert!</span>(docs.next().unwrap().is_err());
+<span class="macro">assert!</span>(docs.next().unwrap().is_err());
+<span class="macro">assert_eq!</span>(docs.next().unwrap().unwrap(), <span class="string">"four"</span>);
+<span class="macro">assert!</span>(docs.next().is_none());</code></pre></div>
+<p><strong>Recovery is best effort.</strong> A line starting with <code>---</code> in a malformed
+quoted scalar can look like a document boundary. A later <code>Ok</code> can therefore
+contain a fragment of the failed document. If fragments are unacceptable,
+stop at the first error, for example with <code>collect::&lt;Result&lt;Vec&lt;_&gt;, _&gt;&gt;()</code>.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span><span class="kw-2">mut </span>input = <span class="string">b"\"abc\n---\ndef\"\n---\nok\n"</span>.as_slice();
+<span class="kw">let </span><span class="kw-2">mut </span>docs = serde_saphyr::read_with_options::&lt;<span class="kw">_</span>, String&gt;(<span class="kw-2">&amp;mut </span>input, Default::default());
+<span class="macro">assert!</span>(docs.next().unwrap().is_err());
+<span class="macro">assert_eq!</span>(docs.next().unwrap().unwrap(), <span class="string">"def\""</span>); <span class="comment">// Recovered fragment
+</span><span class="macro">assert_eq!</span>(docs.next().unwrap().unwrap(), <span class="string">"ok"</span>);
+<span class="macro">assert!</span>(docs.next().is_none());</code></pre></div></div></details></section></div></main></body></html>

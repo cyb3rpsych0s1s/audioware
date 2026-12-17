@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"enum":["SkipTabs"],"fn":["is_alpha","is_blank","is_blank_or_breakz","is_break","is_breakz","is_digit","is_flow","is_z"],"struct":["BufferedInput","FallibleBufferedInput","WhitespaceResult"],"trait":["BorrowedInput","Input"]};

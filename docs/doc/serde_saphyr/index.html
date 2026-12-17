@@ -1,0 +1,1555 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="serde-saphyr"><title>serde_saphyr - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="serde_saphyr" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.1 (20ddd0171 2026-11-25)" data-channel="1.100.1" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="../crates.js"></script><script defer src="../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc mod crate"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">Crate serde_saphyr</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../serde_saphyr/index.html">serde_<wbr>saphyr</a><span class="version">3.1.0</span></h2></div><div class="sidebar-elems"><ul class="block"><li><a id="all-types" href="all.html">All Items</a></li></ul><section id="rustdoc-toc"><h3><a href="#">Sections</a></h3><ul class="block top-toc"><li><a href="#serde-saphyr" title="serde-saphyr">serde-saphyr</a><ul><li><a href="#overview" title="Overview">Overview</a></li><li><a href="#getting-started" title="Getting started">Getting started</a></li><li><a href="#configuration-and-safety-controls" title="Configuration and safety controls">Configuration and safety controls</a></li><li><a href="#deserialization-patterns-and-yaml-types" title="Deserialization patterns and YAML types">Deserialization patterns and YAML types</a></li><li><a href="#yaml-composition-comments-and-external-values" title="YAML composition, comments, and external values">YAML composition, comments, and external values</a></li><li><a href="#validation-and-diagnostics" title="Validation and diagnostics">Validation and diagnostics</a></li><li><a href="#serialization-and-round-tripping" title="Serialization and round-tripping">Serialization and round-tripping</a></li><li><a href="#feature-gated-domain-extensions" title="Feature-gated domain extensions">Feature-gated domain extensions</a></li><li><a href="#limitations" title="Limitations">Limitations</a></li><li><a href="#financial-support" title="Financial Support">Financial Support</a></li></ul></li></ul><h3><a href="#reexports">Crate Items</a></h3><ul class="block"><li><a href="#reexports" title="Re-exports">Re-exports</a></li><li><a href="#modules" title="Modules">Modules</a></li><li><a href="#macros" title="Macros">Macros</a></li><li><a href="#structs" title="Structs">Structs</a></li><li><a href="#enums" title="Enums">Enums</a></li><li><a href="#statics" title="Statics">Statics</a></li><li><a href="#traits" title="Traits">Traits</a></li><li><a href="#functions" title="Functions">Functions</a></li><li><a href="#types" title="Type Aliases">Type Aliases</a></li></ul></section><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><h1>Crate <span>serde_<wbr>saphyr</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"><a class="src" href="../src/serde_saphyr/lib.rs.html#1-145">Source</a> </span></div><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><h2 id="serde-saphyr"><a class="doc-anchor" href="#serde-saphyr">§</a>serde-saphyr</h2>
+<p><a href="https://github.com/rust-secure-code/safety-dance/"><img src="https://img.shields.io/badge/unsafe-forbidden-success.svg" alt="unsafe forbidden" /></a>
+<a href="https://github.com/bourumir-wyngs/serde-saphyr/actions/workflows/miri.yml"><img src="https://github.com/bourumir-wyngs/serde-saphyr/actions/workflows/miri.yml/badge.svg" alt="Miri" /></a>
+<a href="https://effective-rust.com/panic.html"><img src="https://img.shields.io/badge/panic--free-%E2%9C%94%EF%B8%8F-brightgreen" alt="panic-free" /></a>
+<a href="https://github.com/bourumir-wyngs/serde-saphyr/actions"><img src="https://img.shields.io/github/actions/workflow/status/bourumir-wyngs/serde-saphyr/rust.yml" alt="GitHub Workflow Status" /></a>
+<a href="https://docs.rs/serde-saphyr"><img src="https://docs.rs/serde-saphyr/badge.svg" alt="docs.rs" /></a>
+<a href="https://codecov.io/gh/bourumir-wyngs/serde-saphyr"><img src="https://codecov.io/gh/bourumir-wyngs/serde-saphyr/graph/badge.svg" alt="codecov" /></a></p>
+<p><a href="https://github.com/bourumir-wyngs/serde-saphyr/actions/workflows/ci.yml"><img src="https://github.com/bourumir-wyngs/serde-saphyr/actions/workflows/ci.yml/badge.svg" alt="Fuzz &amp; Audit" /></a>
+<a href="https://crates.io/crates/serde-saphyr"><img src="https://img.shields.io/crates/l/serde-saphyr.svg" alt="crates.io" /></a>
+<a href="https://github.com/bourumir-wyngs/serde-saphyr/actions/workflows/api-compat.yml"><img src="https://github.com/bourumir-wyngs/serde-saphyr/actions/workflows/api-compat.yml/badge.svg" alt="API compatibility" /></a>
+<a href="https://app.codspeed.io/bourumir-wyngs/serde-saphyr?utm_source=badge"><img src="https://img.shields.io/endpoint?url=https://codspeed.io/badge.json" alt="CodSpeed" /></a></p>
+<p><a href="https://socket.dev/cargo/package/serde-saphyr"><img src="https://socket.dev/api/badge/cargo/package/serde-saphyr" alt="Socket" /></a>
+<a href="https://deps.rs/crate/serde-saphyr/latest"><img src="https://deps.rs/crate/serde-saphyr/latest/status.svg" alt="dependency status" /></a>
+<a href="https://crates.io/crates/serde-saphyr"><img src="https://img.shields.io/crates/v/serde-saphyr.svg" alt="crates.io" /></a>
+<a href="https://crates.io/crates/serde-saphyr"><img src="https://img.shields.io/crates/d/serde-saphyr.svg" alt="crates.io" /></a></p>
+<p><strong>serde-saphyr</strong> is a strongly typed YAML deserializer built on top of <a href="https://crates.io/crates/granit-parser"><code>granit-parser</code></a>.</p>
+<p>The parser is fuzz-tested and designed not to panic on malformed YAML. This design does not cover out-of-memory conditions,
+panics in user-provided callbacks, or similar cases. The library build is configured to deny <code>unsafe</code> code. This does
+not extend to transitive dependencies.</p>
+<p>The crate deserializes YAML <em>directly into your Rust types</em> without constructing an intermediate tree of “abstract values.” Try it online as a WebAssembly application <a href="https://verdanta.tech/yva/">here</a>.</p>
+<p>See <a href="https://github.com/bourumir-wyngs/serde-saphyr/releases">release history</a> on GitHub.</p>
+<h3 id="overview"><a class="doc-anchor" href="#overview">§</a>Overview</h3><h4 id="why-this-approach"><a class="doc-anchor" href="#why-this-approach">§</a>Why this approach?</h4>
+<ul>
+<li><strong>Light on resources:</strong> Having almost no intermediate data structures should result in more efficient parsing, especially if anchors are used only lightly.</li>
+<li><strong>Also, simpler:</strong> No code to support intermediate Values of all kinds.</li>
+<li><strong>Type-driven parsing:</strong> YAML that doesn’t match the expected Rust types is rejected early.</li>
+<li><strong>Safer by construction:</strong> <code>serde-saphyr</code> avoids the typical YAML remote code execution <a href="https://www.arp242.net/yaml-config.html">vulnerability</a> because it does not support or implement tag-driven object construction. When used for linting, it can be configured to reject unknown tags.</li>
+</ul>
+<h4 id="notable-features"><a class="doc-anchor" href="#notable-features">§</a>Notable features</h4>
+<ul>
+<li><strong>Configurable budgets:</strong> Enforce input limits to mitigate resource exhaustion (e.g., deeply nested structures or very large arrays); see <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/budget/struct.Budget.html"><code>Budget</code></a>.</li>
+<li>Precise error reporting with <strong>snippet rendering</strong>.</li>
+<li>Optional <strong>!include</strong> support with a custom or default resolver (inclusion of either a complete document or the node referenced by a specified anchor).</li>
+<li><strong>Tag support:</strong> The <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Tagged.html"><code>Tagged&lt;T&gt;</code></a> wrapper captures and emits a node’s resolved YAML tag.</li>
+<li><strong>Comment support</strong>. Wrapper <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Commented.html"><code>Commented&lt;T&gt;</code></a> both captures and emits comments.</li>
+<li><strong>Optional property support</strong>, with redaction (removal) of property values from crate-generated diagnostics.</li>
+<li><strong>Serializer supports emitting anchors</strong> (Rc, Arc, Weak) if they are properly wrapped (see below).</li>
+<li><strong>Declarative validation with optional <a href="https://crates.io/crates/validator"><code>validator</code></a> (<a href="https://github.com/bourumir-wyngs/serde-saphyr/blob/master/examples/validator_validate.rs">example</a>)</strong> or <strong><a href="https://crates.io/crates/garde"><code>garde</code></a></strong> (<a href="https://github.com/bourumir-wyngs/serde-saphyr/blob/master/examples/garde_validate.rs">example</a>).</li>
+<li><strong>Optional <a href="https://crates.io/crates/miette"><code>miette</code></a></strong> (<a href="https://github.com/bourumir-wyngs/serde-saphyr/blob/master/examples/miette.rs">example</a>) integration for more advanced error reporting.</li>
+<li><strong>serde_json::Value</strong> is supported when parsing without a target structure. Non-finite floats are rejected by default. See <a href="#parsing-yaml-for-json-output">Parsing YAML for JSON output</a>.</li>
+<li><strong><a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Serializer.html">Serializer</a></strong> and <strong><a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Deserializer.html">Deserializer</a></strong> are public (due to how it’s implemented, Deserializer is available in the closure only).</li>
+<li>Serialized floats are official YAML floats.</li>
+<li>Correct handling for JSON-style Unicode surrogate pairs.</li>
+<li><strong>robotic extensions</strong> to support YAML dialect common in robotics (see below).</li>
+</ul>
+<p><code>serde-saphyr</code> is compatible with WebAssembly. The CI flow includes builds for both <code>wasm32-unknown-unknown</code> (browser / JS) and <code>wasm32-wasip1</code> (WASI runtimes), with most of the test suite running and passing (excluding tests that require file access or similarly unsupported functionality). We also wrote <a href="https://github.com/bourumir-wyngs/yva">yva</a> in <a href="https://dioxuslabs.com/">Dioxus</a> to deploy <code>serde-saphyr</code> on the web.</p>
+<h4 id="testing"><a class="doc-anchor" href="#testing">§</a>Testing</h4>
+<p>The test suite currently includes over 5000 passing tests. The intention is to stabilize the code. For the <a href="https://github.com/yaml/yaml-test-suite/releases/tag/v2022-01-17">YAML Test Suite</a>, all 350 active test IDs and all 402 active cases from the <a href="https://github.com/yaml/yaml-test-suite/releases/tag/data-2022-01-17">tested data release</a> are represented (9C9N is intentionally relaxed to keep the library compatible with PyYAML and ruamel.yaml). Although we made a reasonable effort, accidental omissions or conversion errors remain possible. Some additional cases are taken from the original serde-yaml tests.</p>
+<h4 id="project-relationship"><a class="doc-anchor" href="#project-relationship">§</a>Project relationship</h4>
+<p><code>serde-saphyr</code> is not a fork of the older <a href="https://crates.io/crates/serde_yaml"><code>serde-yaml</code></a> crate and shares no code with it (apart from some reused tests). It is also not part of the <a href="https://crates.io/crates/saphyr"><code>saphyr</code></a> project. The name was historically chosen to reflect the use of <a href="https://crates.io/crates/saphyr-parser">saphyr parser</a> at a time when the Saphyr project did not provide its own Serde integration. <a href="https://crates.io/crates/granit-parser">granit-parser</a> it’s currently using is the fork of Saphyr parser.</p>
+<h3 id="getting-started"><a class="doc-anchor" href="#getting-started">§</a>Getting started</h3><h4 id="usage"><a class="doc-anchor" href="#usage">§</a>Usage</h4>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Debug, Deserialize)]
+</span><span class="kw">struct </span>Config {
+  name: String,
+  enabled: bool,
+  retries: i32,
+}
+
+<span class="kw">fn </span>main() {
+<span class="kw">let </span>yaml_input = <span class="string">r#"
+  name: "My Application"
+  enabled: true
+  retries: 5
+...
+"#</span>;
+
+    <span class="kw">let </span>config: <span class="prelude-ty">Result</span>&lt;Config, <span class="kw">_</span>&gt; = serde_saphyr::from_str(yaml_input);
+
+    <span class="kw">match </span>config {
+        <span class="prelude-val">Ok</span>(parsed_config) =&gt; {
+            <span class="macro">println!</span>(<span class="string">"Parsed successfully: {:?}"</span>, parsed_config);
+        }
+        <span class="prelude-val">Err</span>(e) =&gt; {
+            <span class="macro">eprintln!</span>(<span class="string">"Failed to parse YAML: {}"</span>, e);
+        }
+    }
+}</code></pre></div><h4 id="crate-features"><a class="doc-anchor" href="#crate-features">§</a>Crate features</h4>
+<p>The default features are <code>serialize</code> for writing YAML, <code>deserialize</code> for reading YAML, and
+<code>comments</code> for capturing and emitting comments. Serialization and deserialization can be used independently.</p>
+<ul>
+<li><code>include</code> supports custom resolvers for <code>!include</code>. <code>include_fs</code> provides a filesystem resolver.</li>
+<li><code>properties</code> interpolates values in YAML scalars. <code>robotics</code> supports angle and time expressions.</li>
+<li><code>garde</code> and <code>validator</code> provide declarative validation. <code>miette</code> adds graphical diagnostics.</li>
+<li><code>figment</code> and <code>figment2</code> provide YAML configuration sources for the corresponding crates.</li>
+<li><code>huge_documents</code> tracks byte spans in YAML inputs larger than 4 GiB.</li>
+<li><code>serde_derived_types</code> adds Serde support to the crate’s configuration, budget, and report types.</li>
+</ul>
+<h4 id="migrating-from-serde_yaml"><a class="doc-anchor" href="#migrating-from-serde_yaml">§</a>Migrating from serde_yaml</h4><h5 id="duplicate-mapping-entries"><a class="doc-anchor" href="#duplicate-mapping-entries">§</a>Duplicate mapping entries</h5>
+<p><code>serde-saphyr</code> rejects duplicate mapping keys by default. To use <code>serde_yaml</code>’s
+visitor-driven handling of explicit entries, select <code>DuplicateKeyPolicy::PassThrough</code>:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>options = <span class="macro">serde_saphyr::options!</span> {
+    duplicate_keys: serde_saphyr::DuplicateKeyPolicy::PassThrough,
+};</code></pre></div>
+<p>This forwards repeated entries to the receiving Serde visitor. Ordinary derived
+structs reject repeated fields, <code>HashMap</code> and <code>BTreeMap</code> keep the last value, and
+custom visitors can retain all pairs for a multimap. Unlike <code>LastWins</code>, this policy
+does not collapse struct fields or numerically equivalent keys before Serde sees them.
+For example, string keys <code>0xB</code> and <code>11</code> are both delivered with their original spelling.</p>
+<p>Merge expansion still follows <code>MergeKeyPolicy</code>: explicit entries override merged
+entries, earlier merge sources override later sources, and repeated keys within a
+merge source retain the first entry. Use <code>MergeKeyPolicy::AsOrdinary</code> to forward
+literal <code>&lt;&lt;</code> entries without expansion.</p>
+<p><code>PassThrough</code> is an opt-in extension, not a YAML-conformance requirement or a promise
+of complete <code>serde_yaml</code> compatibility. YAML requires unique mapping keys;
+<code>DuplicateKeyPolicy::Error</code> remains the default.</p>
+<h5 id="numeric-looking-strings-in-untyped-values"><a class="doc-anchor" href="#numeric-looking-strings-in-untyped-values">§</a>Numeric-looking strings in untyped values</h5>
+<p><code>lowercase_radix_prefixes_only</code> defaults to <code>false</code>: both lowercase (<code>0x</code>, <code>0o</code>,
+<code>0b</code>) and uppercase (<code>0X</code>, <code>0O</code>, <code>0B</code>) prefixes are accepted by the shared integer
+parser. Set it to <code>true</code> to require lowercase prefixes everywhere. Uppercase-prefixed
+plain scalars then remain strings during implicit inference, including untagged
+enums and flattened fields, while integer and float targets and explicit <code>!!int</code>
+and <code>!!float</code> tags reject them. This includes optional <code>+</code> or <code>-</code> signs. Uppercase
+hexadecimal digits remain valid with a lowercase prefix, such as <code>0xFF</code>. Binary
+notation (<code>0b101</code>) remains a supported extension to the YAML 1.2 Core schema.</p>
+<p>When deserializing an untyped value, implicitly resolved integers and explicit
+<code>!!int</code> values use the same Serde visitors. Integers with a minus sign use
+<code>i64</code> when they fit and <code>i128</code> otherwise. Other integers use <code>u64</code> or <code>u128</code>.
+This preserves accepted decimal, radix-prefixed, underscored, and enabled
+legacy-octal integers exactly within the supported range. Visitors without
+support for 128-bit integers, including <code>serde_json::Value</code> without
+<code>arbitrary_precision</code>, report an error when a value requires that width.
+Beyond the 128-bit range, explicit <code>!!int</code> reports an error. During implicit
+inference, plain decimals retain their floating-point fallback and radix-prefixed,
+underscored, and legacy-octal integers remain strings.
+Direct float targets and explicit <code>!!float</code> tags can convert integers within the
+shared <code>i128</code>/<code>u128</code> parsing range, with possible rounding.</p>
+<p>When migrating code that reads generic values such as <code>serde_json::Value</code>, configure
+these independent options to preserve numeric spellings as strings:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>options = <span class="macro">serde_saphyr::options!</span> {
+    leading_zero_numbers_as_strings: <span class="bool-val">true</span>,
+    allow_numeric_underscores: <span class="bool-val">false</span>,
+    lowercase_radix_prefixes_only: <span class="bool-val">true</span>,
+};
+<span class="kw">let </span>value: serde_json::Value = serde_saphyr::from_str_with_options(
+    <span class="string">"[0755, -007, +00, 1_000, 0xFF_FF, 0XFF]"</span>,
+    options,
+).unwrap();
+<span class="macro">assert_eq!</span>(value, <span class="macro">serde_json::json!</span>([<span class="string">"0755"</span>, <span class="string">"-007"</span>, <span class="string">"+00"</span>, <span class="string">"1_000"</span>, <span class="string">"0xFF_FF"</span>, <span class="string">"0XFF"</span>]));</code></pre></div>
+<p><code>leading_zero_numbers_as_strings</code> defaults to <code>false</code>. Enabling it preserves
+digit-only decimal spellings with redundant leading zeros and an optional sign;
+floats such as <code>0.5</code>, <code>00.5</code>, and <code>01e2</code> still infer as numbers.
+The restriction applies to implicit type inference through Serde’s <code>deserialize_any</code>,
+including buffering for <code>#[serde(untagged)]</code> and <code>#[serde(flatten)]</code>, and to typed
+integer and float parsing. Explicit numeric tags and <code>legacy_octal_numbers</code> cannot
+override it. Mapping-key comparison keeps these strings distinct from integers,
+including inside composite keys and during merge expansion. In <code>no_schema</code> mode,
+these spellings can be read as strings without quoting.</p>
+<p><code>allow_numeric_underscores</code> defaults to <code>true</code>. Setting it to <code>false</code> disallows
+underscores in numbers everywhere.
+Plain scalars such as <code>1_000</code>, <code>0xFF_FF</code>, and <code>1_000.5</code> remain strings during
+implicit inference, including untagged enums and flattened fields. Integer and
+float targets reject these spellings, for both keys and values, even with explicit
+<code>!!int</code> or <code>!!float</code> tags or with <code>legacy_octal_numbers: true</code>.
+<a href="#duplicate-keys">Mapping-key comparison</a> follows the same rule: <code>1_000</code> and <code>1000</code>
+are distinct keys, including inside composite keys and during merge expansion.
+Leave this option <code>true</code> to retain the supported numeric underscore syntax and
+compare underscored integer keys by their numeric value. Integer spellings use
+the same syntax when converted to floats; underscores in fractional or
+exponential spellings still require robotics angle conversions.</p>
+<h5 id="null-values-for-string-fields"><a class="doc-anchor" href="#null-values-for-string-fields">§</a>Null values for string fields</h5>
+<p>For a field declared as <code>hi: String</code>, <code>serde_yaml</code> accepts the plain null forms below
+as their original text. By default, <code>serde-saphyr</code> treats these forms as null and reports
+<code>Error::NullIntoString</code>. This also applies with the default <code>no_schema: false</code> setting,
+and to string mapping keys.</p>
+<div class="table"><table><thead><tr><th>YAML input</th><th><code>serde_yaml</code> string value</th><th><code>serde-saphyr</code> result</th></tr></thead><tbody>
+<tr><td><code>hi:</code></td><td><code>""</code></td><td><code>Error::NullIntoString</code></td></tr>
+<tr><td><code>hi: ~</code></td><td><code>"~"</code></td><td><code>Error::NullIntoString</code></td></tr>
+<tr><td><code>hi: null</code></td><td><code>"null"</code></td><td><code>Error::NullIntoString</code></td></tr>
+</tbody></table>
+</div>
+<p>Here, <code>hi:</code> supplies an empty mapping value, which is YAML null.</p>
+<ul>
+<li>If null means no value, use <code>Option&lt;String&gt;</code>. All three inputs above deserialize
+as <code>None</code>; the original null spelling is not retained.</li>
+<li>If text is intended, quote the value: <code>hi: ""</code>, <code>hi: "~"</code>, or <code>hi: "null"</code>.
+These produce <code>""</code>, <code>"~"</code>, and <code>"null"</code>, respectively. An explicit string tag also works,
+for example <code>hi: !!str null</code> produces <code>"null"</code>.</li>
+</ul>
+<p>To accept the original text of plain null-like scalars for string targets, enable
+<code>null_as_string</code> (default: <code>false</code>). It applies to both mapping keys and values,
+including <code>null</code>, <code>Null</code>, <code>NULL</code>, <code>~</code>, and empty scalars:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">let </span>options = <span class="macro">serde_saphyr::options!</span> {
+    null_as_string: <span class="bool-val">true</span>,
+};
+<span class="kw">let </span>values: std::collections::HashMap&lt;String, String&gt; =
+    serde_saphyr::from_str_with_options(<span class="string">"null: ~\nempty:\n"</span>, options).unwrap();
+<span class="macro">assert_eq!</span>(values[<span class="string">"null"</span>], <span class="string">"~"</span>);
+<span class="macro">assert_eq!</span>(values[<span class="string">"empty"</span>], <span class="string">""</span>);</code></pre></div>
+<p>This also supports <code>&amp;str</code> and <code>Cow&lt;str&gt;</code>. Borrowing retains the usual input constraints:
+use an in-memory input such as <code>from_str_with_options</code> or <code>from_slice_with_options</code>,
+and <code>#[serde(borrow)]</code> on <code>Cow&lt;str&gt;</code> fields when borrowing is wanted.</p>
+<p>With <code>null_as_string: true</code>, a plain <code>null</code> key matches a struct
+field renamed with <code>#[serde(rename = "null")]</code>. When both <code>null</code> and
+<code>'null'</code> appear in the same struct mapping, the configured duplicate key policy
+applies. The default <code>Error</code> policy rejects the pair. <code>FirstWins</code> keeps the
+first value and <code>LastWins</code> keeps the last. See <a href="#duplicate-keys">Duplicate keys</a>.</p>
+<p>Duplicate checks compare the YAML text before conversion to the Rust key type.
+These examples use a <code>BTreeMap&lt;Option&lt;String&gt;, _&gt;</code> with the default <code>Error</code> policy.</p>
+<div class="table"><table><thead><tr><th>YAML keys in input order</th><th>Result</th></tr></thead><tbody>
+<tr><td>An omitted key, then <code>~</code></td><td>Their texts are <code>""</code> and <code>"~"</code>, so both reach the map. Both deserialize to <code>None</code> and the second value replaces the first.</td></tr>
+<tr><td><code>~</code>, then <code>'~'</code></td><td>Both have the text <code>"~"</code>, so the deserializer reports <code>DuplicateMappingKey</code> even though the Rust keys would be <code>None</code> and <code>Some("~")</code>.</td></tr>
+</tbody></table>
+</div>
+<p>The same option accepts an omitted value such as <code>items:</code> or an explicit empty
+document (<code>---</code>) when the Rust target expects a sequence, tuple, map, or struct.
+For example, <code>items:</code> supplies an empty vector for a <code>Vec&lt;String&gt;</code> field. A tuple
+must accept zero elements. A struct receives an empty mapping, so defaulted
+fields get their defaults and required fields report a missing-field error.
+Explicit <code>~</code> and <code>null</code> still fail for these targets.</p>
+<p><code>Option&lt;T&gt;</code> still reads untagged null as <code>None</code>, and untyped values still infer
+null, including Serde’s buffering for untagged enums and flattened fields. A
+<code>serde_json::Value</code> object can use <code>"null"</code> as a key because its keys deserialize
+as strings. Null values inside it remain JSON null. Explicit <code>!!null</code> tags still
+reject string targets, and <code>no_schema: true</code> still requires quoting null-like
+strings. Multi-document APIs continue to skip untagged null documents.</p>
+<p><a name="yaml-changes-in-300"></a></p>
+<h4 id="yaml-migration-guide"><a class="doc-anchor" href="#yaml-migration-guide">§</a>YAML migration guide</h4>
+<p>When upgrading, test existing configuration files and stored YAML against the new
+reader and writer. Changes to scalar parsing, tag handling, and serialization can
+affect those documents even when the Rust code still compiles. See the
+<a href="https://github.com/bourumir-wyngs/serde-saphyr/blob/master/CHANGELOG.md">changelog</a>
+for the changes between specific releases.</p>
+<ul>
+<li>With <code>null_as_string: true</code>, each untagged plain null spelling (<code>null</code>, <code>Null</code>,
+<code>NULL</code>, <code>~</code>, or an omitted key) now compares equal to its quoted text, including
+<code>''</code> for an omitted key. The default <code>Error</code> policy rejects such pairs regardless
+of the Rust key type. An omitted key and a written <code>~</code> now compare as distinct,
+so an <code>Option&lt;String&gt;</code>-keyed map can overwrite the first value at <code>None</code>.
+See <a href="#null-values-for-string-fields">Null values for string fields</a>.</li>
+<li>Struct field names now reject misplaced tags by default. Move the tag to its value
+or set <code>reject_tagged_field_names: false</code> to retain the previous behavior. See <a href="#tags">Tags</a>.</li>
+<li>Replace <code>underscored_numbers_as_strings: true</code> with <code>allow_numeric_underscores: false</code>.
+Typed numeric targets now reject underscores with this setting.</li>
+<li>Uppercase radix prefixes such as <code>0XFF</code> now infer as integers by default. With
+<code>lowercase_radix_prefixes_only: true</code> they infer as strings and are rejected for numeric
+targets. Numeric spelling restrictions also apply to integer key comparison.
+See <a href="#numeric-looking-strings-in-untyped-values">Numeric-looking strings in untyped values</a>.</li>
+<li><code>leading_zero_numbers_as_strings: true</code> now rejects redundant leading-zero
+integer spellings for typed numeric targets and explicit numeric tags, and takes
+precedence over <code>legacy_octal_numbers</code> everywhere. Composite keys and merges
+treat these spellings as strings. With the option disabled, floating-point
+targets first try the shared integer parser: <code>010</code> becomes <code>8.0</code> with legacy
+octal enabled, and <code>0x10</code> becomes <code>16.0</code>. With default options, <code>010</code> instead
+falls back to decimal float parsing as <code>10.0</code>, while integer targets reject it.
+Invalid legacy octal spellings, such as <code>09</code>, and those outside the shared
+<code>i128</code>/<code>u128</code> parsing range no longer fall back to decimal float parsing.
+Untyped values also preserve legacy octal that exceeds their <code>i64</code>/<code>u64</code> range
+as strings.</li>
+</ul>
+<p>The examples below assume the default tag handles unless a <code>%TAG</code> directive is
+shown. <a href="https://yaml.org/spec/1.2.2/#6821-tag-handles">YAML tag handles</a> are expanded
+before interpretation; counting exclamation marks alone is not sufficient.</p>
+<h5 id="quoted-scalars-remain-strings"><a class="doc-anchor" href="#quoted-scalars-remain-strings">§</a>Quoted scalars remain strings</h5>
+<p>Quoted and block scalars without an explicit type tag, and scalars tagged with
+standalone <code>!</code>, now reject integer, float, and boolean targets. For example,
+<code>depth: "16"</code>, <code>depth: '16'</code>, and <code>depth: ! 16</code> no longer fill a <code>u16</code> field.
+Use <code>depth: 16</code> or an explicit standard type tag such as <code>depth: !!int "16"</code>.
+Likewise, <code>!!float "1.5"</code> and <code>!!bool "true"</code> remain valid for matching targets.
+This rule is always enabled, independently of <code>no_schema</code> and <code>strict_booleans</code>;
+there is no option to restore the previous coercion.</p>
+<h5 id="local-type-aliases-are-removed"><a class="doc-anchor" href="#local-type-aliases-are-removed">§</a>Local type aliases are removed</h5>
+<p>Earlier releases treated the following local application tags as aliases of
+standard YAML types. Use the standard spelling where a type annotation is intended.</p>
+<div class="table"><table><thead><tr><th>Former local alias</th><th>Use for a standard type annotation</th></tr></thead><tbody>
+<tr><td><code>!str</code></td><td><code>!!str</code>, or quote the string</td></tr>
+<tr><td><code>!int</code></td><td><code>!!int</code></td></tr>
+<tr><td><code>!float</code></td><td><code>!!float</code></td></tr>
+<tr><td><code>!bool</code></td><td><code>!!bool</code></td></tr>
+<tr><td><code>!null</code></td><td><code>!!null</code>, or an untagged null</td></tr>
+<tr><td><code>!seq</code></td><td><code>!!seq</code>, or an untagged sequence</td></tr>
+<tr><td><code>!map</code></td><td><code>!!map</code>, or an untagged mapping</td></tr>
+<tr><td><code>!timestamp</code></td><td><code>!!timestamp</code></td></tr>
+<tr><td><code>!binary</code></td><td><code>!!binary</code></td></tr>
+</tbody></table>
+</div>
+<p>The old spellings remain valid application tags; they are not invalid YAML.
+They no longer request the corresponding built-in conversion or node-shape check.
+By default they follow the same policy as other application tags: they can select
+enum variants, are captured by <code>Tagged&lt;T&gt;</code>, and are otherwise ignored where possible.
+With <code>reject_unsupported_tags: true</code>, these newly unsupported aliases are rejected,
+including when used as enum selectors. Strict mode already rejects unknown custom
+enum tags; this change adds the former aliases to that category.</p>
+<p>This can silently change successfully parsed values. For example, when the target
+is <code>serde_json::Value</code> with default options:</p>
+<div class="table"><table><thead><tr><th>Input</th><th>Previous alias behavior</th><th>Current behavior</th></tr></thead><tbody>
+<tr><td><code>!str 123</code></td><td>String <code>"123"</code></td><td>Number <code>123</code></td></tr>
+<tr><td><code>!int '123'</code></td><td>Number <code>123</code></td><td>String <code>"123"</code></td></tr>
+<tr><td><code>!null 123</code></td><td>Null</td><td>Number <code>123</code></td></tr>
+<tr><td><code>!!str 123</code></td><td>String <code>"123"</code></td><td>String <code>"123"</code></td></tr>
+</tbody></table>
+</div>
+<p>For concrete Rust targets the target type still controls deserialization, so an
+input can instead produce a type error. For example, use <code>!!binary AQID</code> to request
+base64 decoding; local <code>!binary AQID</code> no longer requests that conversion.</p>
+<p>Nonstandard global aliases such as <code>!&lt;tag:yaml.org,2002:!str&gt;</code> are also removed.
+The standard URI is <code>tag:yaml.org,2002:str</code>, without the extra <code>!</code> after the colon.
+The same distinction applies to all nine type names above, on both input and output.</p>
+<p>Replace local tags only where they were intended as type annotations. Do not change
+an intentional enum selector such as <code>!timestamp</code> into <code>!!timestamp</code>. Likewise,
+inspect <code>%TAG</code> directives rather than performing a blanket text replacement:</p>
+<div class="example-wrap"><pre class="language-yaml"><code>%TAG ! tag:yaml.org,2002:
+---
+value: !str 123  # Still a standard string: the directive changes the resolved tag.</code></pre></div>
+<p>Conversely, <code>%TAG !! !</code> makes <code>!!str</code> resolve to the local application tag <code>!str</code>.
+Verbatim tags and named handles use the same resolved-identity rule.</p>
+<p>Standalone <code>!</code> remains a separate non-specific tag: <code>! 123</code> is a string, and
+<code>! [123, ! 123]</code> is a sequence containing a number and a string. It does not select
+an enum variant and is not changed by <code>%TAG</code> remapping. Bare <code>!!</code> is not an alias
+for standalone <code>!</code>; a shorthand using the <code>!!</code> handle requires a suffix.</p>
+<p>Intentional extensions <code>!include</code>, <code>!time</code>, <code>!degrees</code>, and <code>!radians</code> remain
+available under their feature and configuration requirements. Their supported
+extension aliases are not removed with the standard-type aliases.</p>
+<h5 id="enum-selection-precedes-payload-interpretation"><a class="doc-anchor" href="#enum-selection-precedes-payload-interpretation">§</a>Enum selection precedes payload interpretation</h5>
+<p>A resolved local tag matching a Rust enum variant selects that variant before
+its payload is interpreted, including names such as <code>str</code>, <code>int</code>, <code>null</code>, <code>seq</code>,
+<code>map</code>, and <code>timestamp</code>. The selector is then removed and the payload is deserialized
+into the variant’s actual field type. A local <code>!int</code> can therefore select a variant
+whose field is a string or a collection; it does not impose an integer conversion.</p>
+<p>Do not depend on a former type alias overriding a matching enum selector, or on
+an unmatched local alias being ignored as a built-in string annotation. Recognized
+global built-in tags remain type annotations, not selectors for similarly named
+variants. Use local selectors or externally tagged mappings for those variants.
+<code>Tagged&lt;T&gt;</code> serialization follows the same distinction; a recognized global built-in
+tag cannot be used to suppress a payload variant’s external representation.</p>
+<p>Serde’s buffering for untagged enums does not provide the direct enum’s variant
+list. In particular, a local <code>!map</code> is no longer a standard mapping annotation
+through that buffering, so an ordinary mapping arm that accepted it can stop
+matching. Use <code>!!map</code> or no tag for an ordinary mapping, and a compatible tagged
+enum representation when the tag is part of the data. The existing
+<code>!!EnumName VARIANT</code> syntax for supported single-level scalar enums is unchanged;
+it does not make recognized standard tags into variant selectors.</p>
+<h5 id="tagged-values-are-present-inside-options"><a class="doc-anchor" href="#tagged-values-are-present-inside-options">§</a>Tagged values are present inside options</h5>
+<p>Previously, some application-tagged empty or null-like scalars were consumed as
+<code>None</code> before the inner target could see the tag. An explicit application tag now
+denotes a present value: <code>Option&lt;T&gt;</code> passes the intact node to <code>T</code> and wraps a
+successful result in <code>Some</code>. This does not depend on whether <code>T</code> is an enum.</p>
+<p>For an enum with unit variant <code>Timestamp</code>, newtype variant <code>Count(u32)</code>, and
+newtype variant <code>Maybe(Option&lt;u32&gt;)</code>, using their lowercase local selectors:</p>
+<div class="table"><table><thead><tr><th>Input</th><th>Result as <code>Option&lt;E&gt;</code></th></tr></thead><tbody>
+<tr><td>Untagged empty scalar, <code>null</code>, or <code>~</code></td><td><code>None</code></td></tr>
+<tr><td><code>!!null</code></td><td><code>None</code></td></tr>
+<tr><td><code>!timestamp</code>, <code>!timestamp null</code>, or <code>!timestamp ~</code></td><td><code>Some(E::Timestamp)</code></td></tr>
+<tr><td><code>!count 42</code></td><td><code>Some(E::Count(42))</code></td></tr>
+<tr><td><code>!maybe</code>, <code>!maybe null</code>, or <code>!maybe ~</code></td><td><code>Some(E::Maybe(None))</code></td></tr>
+<tr><td><code>!maybe 42</code></td><td><code>Some(E::Maybe(Some(42)))</code></td></tr>
+<tr><td><code>!count</code> or an unknown selector</td><td>The same error as for the direct enum target</td></tr>
+</tbody></table>
+</div>
+<p>A null payload is not an absent enum value. Local <code>!null payload</code> no longer forces
+absence either: it can select a <code>Null(String)</code> variant with payload <code>"payload"</code>.
+Nested options, optional fields and keys, <code>NullableTilde&lt;T&gt;</code>, and tagged wrappers
+follow the same presence rule. Untagged nulls and resolved standard null tags still
+represent absence; <code>%TAG</code> and verbatim forms of the standard null tag work as before.</p>
+<p>One formerly supported round-trip intentionally changes:
+<code>Tagged(None::&lt;String&gt;, Some("!foo".into()))</code> still writes <code>!foo null</code>, but reading
+that node as <code>Tagged&lt;Option&lt;String&gt;&gt;</code> now errors with the default options.
+Reading it as <code>Tagged&lt;Option&lt;()&gt;&gt;</code> produces a tagged <code>Some(())</code>. Likewise, wrapping
+an absent <code>NullableTilde&lt;T&gt;</code> in an application tag writes <code>!foo ~</code>, which is now a
+present tagged node. For absence, use an untagged or standard-tagged null. For a
+present tagged value with an absent payload, use an enum variant with an optional
+field. Do not attach an application tag to outer <code>None</code> and expect to preserve
+absence on reading.</p>
+<h5 id="mapping-key-identity-includes-local-tags"><a class="doc-anchor" href="#mapping-key-identity-includes-local-tags">§</a>Mapping-key identity includes local tags</h5>
+<p>Duplicate detection and merge expansion now preserve resolved local tag identities,
+including inside composite keys. Local <code>!str a</code> is distinct from standard <code>!!str a</code>
+and from untagged <code>a</code>; different local tags also remain distinct. For example:</p>
+<div class="example-wrap"><pre class="language-yaml"><code>{!str a: 1, a: 2}</code></pre></div>
+<p>These are two distinct YAML keys, rather than an alias-tagged duplicate. Similarly,
+local <code>!int 0xB</code> and <code>!int 11</code> retain their payload spellings and are distinct.
+Standard <code>!!int 0xB</code> and <code>!!int 11</code> still compare numerically, as do equivalent
+untagged integer keys. Equivalent spellings of the same local tag, including
+verbatim and directive-expanded forms, still compare equally.</p>
+<p>This changes which entries are duplicates and which entries survive <code>FirstWins</code>,
+<code>LastWins</code>, or merge expansion. YAML key equality is separate from Rust key equality:
+if conversion discards a tag, a receiving <code>HashMap</code> or <code>BTreeMap</code> can still combine
+otherwise distinct YAML keys. Preserve the distinction in the target key type when
+it matters; do not rely on the previous alias-based duplicate detection.</p>
+<h5 id="multi-document-apis-retain-tagged-null-like-documents"><a class="doc-anchor" href="#multi-document-apis-retain-tagged-null-like-documents">§</a>Multi-document APIs retain tagged null-like documents</h5>
+<p>Application-tagged scalar documents reach the target deserializer even when their
+payload is empty or null-like. This includes former local type aliases such as
+<code>!null</code>. String, byte, reader, and validation APIs follow the same rule for
+local and global application tags.</p>
+<p>The multi-document null filter skips untagged null scalars, including those
+produced by <code>DockerComposeWithNulls</code> interpolation, and resolved standard-null scalars.</p>
+<p>For example, readers that treated <code>!null</code> as a type alias skipped <code>--- !null</code>.
+That document can now select a unit enum variant named <code>null</code>, including through <code>Option&lt;E&gt;</code>.
+A retained document with an unknown selector or invalid payload can now report
+an error. Review assumptions about document counts and ignored invalid data when upgrading.</p>
+<h5 id="tagged-unit-variants-omit-the-written-null-payload"><a class="doc-anchor" href="#tagged-unit-variants-omit-the-written-null-payload">§</a>Tagged unit variants omit the written null payload</h5>
+<p>A matching local tag on a unit enum variant now writes only the tag:</p>
+<div class="example-wrap"><pre class="language-yaml"><code># Previously written for Tagged(E::Timestamp, Some(&quot;!timestamp&quot;.into())):
+!timestamp null</code></pre></div><div class="example-wrap"><pre class="language-yaml"><code># Current output
+!timestamp</code></pre></div>
+<p>This also applies through optional and tagged wrappers and inside containers.
+Reading still accepts omitted content and explicit plain null spellings, including
+<code>null</code>, <code>Null</code>, <code>NULL</code>, and <code>~</code>. Non-null content is rejected for a unit variant,
+not silently discarded: quoted <code>"null"</code>, numbers, and collections are not unit
+payloads. Use a variant with fields when the content is meaningful.</p>
+<p>Actual fields keep their serialized payloads: <code>!count 42</code>, <code>!maybe null</code>, and
+<code>!maybe 42</code> are not shortened. Empty tuple and struct variants retain <code>[]</code> and <code>{}</code>
+respectively. Ordinary enum serialization without an explicit matching local tag
+is unchanged. Update exact-output snapshots for tag-only units, and test old readers
+before exchanging new output with applications that use earlier releases.</p>
+<h5 id="additional-scalar-and-collection-changes"><a class="doc-anchor" href="#additional-scalar-and-collection-changes">§</a>Additional scalar and collection changes</h5>
+<p>Recognized scalar tags are checked consistently for numeric, boolean, character,
+and enum targets. Incompatible tags no longer disappear during conversion. For
+example, do not use standard <code>!!timestamp</code> as a numeric duration annotation.
+The local tags <code>!time</code>, <code>!degrees</code>, and <code>!radians</code> select conversions only with
+the <code>robotics</code> feature and <code>angle_conversions: true</code>. With conversions off they
+follow the same rules as <code>!custom</code>. Enabled conversions also run for skipped and
+flattened values, so invalid tagged payloads can fail in paths that previously
+ignored them. Local robotics tags can still select matching typed enum variants
+before their payloads are interpreted. Include processing and strict tag
+rejection retain their separate requirements.</p>
+<p>By default, sequences, tuples, maps, and mapping-based structs reject blank values,
+<code>~</code>, <code>null</code>, <code>Null</code>, <code>NULL</code>, and standard-tagged nulls. Write the intended collection
+explicitly to use it with the default settings.</p>
+<div class="example-wrap"><pre class="language-yaml"><code>items: []
+settings: {}</code></pre></div>
+<p>Conversely, a mapping no longer constructs a unit struct: <code>{}</code> and other mappings
+are rejected, and a unit struct reads only from null.</p>
+<p>With <code>null_as_string: true</code>, a blank value supplies an empty sequence or mapping
+according to the target type, as in <code>serde_yaml</code>. A struct must still satisfy its
+field requirements. An optional collection field reads a blank value as <code>None</code>.</p>
+<p>For compatibility, single-document APIs accept a stream with no documents (empty,
+whitespace-only, or comment-only input) as an empty collection or a struct whose fields
+can all be omitted. An explicit empty document (<code>---</code>) has a null root and follows the
+null rules above. Multi-document APIs return no items for a stream with no documents.</p>
+<p><code>SerializerOptions::empty_as_braces</code> is deprecated. Leave it at its default <code>true</code> to write <code>[]</code> and <code>{}</code>. The retained <code>false</code> setting emits blank
+values for empty block collections without tags or anchors. Reading those blank
+values into collection types requires <code>null_as_string: true</code>.</p>
+<p>Implicit null recognition uses only the standard plain spellings: empty, <code>~</code>,
+<code>null</code>, <code>Null</code>, and <code>NULL</code>. Mixed capitalization such as <code>NulL</code> remains a string,
+not null, so it is not skipped as a null document or treated as outer <code>None</code>.
+An explicit <code>!!null</code> tag requires the same spellings, quoted or not: <code>!!null foo</code>
+is rejected instead of read as null, and a multi-document stream does not skip it.
+With <code>strict_booleans: true</code>, only <code>true</code>, <code>True</code>, <code>TRUE</code>, <code>false</code>, <code>False</code>, and
+<code>FALSE</code> are boolean spellings. Mixed forms such as <code>tRuE</code> remain strings during
+inference, are allowed as unquoted text with <code>no_schema</code>, and are rejected for
+boolean targets. Use standard spellings for nulls and booleans, and quote text
+whose exact spelling must be preserved.</p>
+<p>Before upgrading, check type-like local tags and <code>%TAG</code> directives, tagged optional
+values, duplicate and merged keys, document streams, empty collections, and exact
+serialized-output assertions. Test with both the intended Rust types and generic
+values where your application uses them; those paths need not coerce scalars alike.</p>
+<h4 id="api-migration-notes"><a class="doc-anchor" href="#api-migration-notes">§</a>API migration notes</h4><h5 id="borrowed-values-and-alias-errors"><a class="doc-anchor" href="#borrowed-values-and-alias-errors">§</a>Borrowed values and alias errors</h5>
+<p><code>from_multiple</code>, <code>from_slice_multiple</code>, and their <code>_with_options</code> variants accept
+<code>T: Deserialize&lt;'de&gt;</code>, so returned values can borrow from the input. The functions
+still take a single type parameter and return a <code>Vec&lt;T&gt;</code>. Ordinary calls such as
+<code>from_multiple::&lt;Config&gt;(input)</code> and generic callers with <code>T: DeserializeOwned</code>
+continue to work.</p>
+<p>Direct function pointers or callbacks that must accept arbitrary input lifetimes may need a
+forwarding closure:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde_saphyr::{Error, from_multiple, from_slice_multiple};
+
+<span class="kw">let </span>parse: <span class="kw">fn</span>(<span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;String&gt;, Error&gt; =
+    |input| from_multiple::&lt;String&gt;(input);
+<span class="kw">let </span>parse_bytes: <span class="kw">fn</span>(<span class="kw-2">&amp;</span>[u8]) -&gt; <span class="prelude-ty">Result</span>&lt;Vec&lt;String&gt;, Error&gt; =
+    |input| from_slice_multiple::&lt;String&gt;(input);</code></pre></div>
+<p>The new <code>from_str_multiple</code>, <code>from_bytes_multiple</code>, and their <code>_with_options</code> variants also
+support borrowing and let you choose a collection implementing <code>Default + Extend&lt;T&gt;</code>.</p>
+<p><code>Error::AliasError</code> has a mandatory <code>error: Box&lt;Error&gt;</code> field containing
+the original error. Manual constructors must supply it, and patterns listing every field
+must add <code>error</code> or <code>..</code>. The <code>msg</code> field remains available as a deprecated compatibility
+string populated from <code>error.to_string()</code>.</p>
+<p>Rendering passes the original error through alias and snippet wrappers to the active
+formatter. Plain messages compose the alias definition and use locations once using the
+active localizer; snippet and <code>miette</code> diagnostics use their location labels without
+embedding plain-text location suffixes. <code>Error::WithSnippet</code>
+forwards the wrapped error’s <code>source()</code> to avoid duplicate messages in error chains.
+Use <code>without_snippet()</code> to inspect the wrapped error itself. As an exception,
+<code>Error::AliasError</code> and its snippet wrappers return the wrapped error directly,
+preserving the complete alias source chain.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde_saphyr::Error;
+
+<span class="kw">fn </span>report(err: <span class="kw-2">&amp;</span>Error) {
+    <span class="comment">// Existing matches still work, with a deprecation warning for `msg`.
+    </span><span class="kw">if let </span>Error::AliasError { msg, .. } = err.without_snippet() {
+        <span class="macro">eprintln!</span>(<span class="string">"{msg}"</span>);
+    }
+
+    <span class="comment">// Use the original error for formatting or inspecting its variant.
+    </span><span class="kw">if let </span>Error::AliasError { error, .. } = err.without_snippet() {
+        <span class="macro">eprintln!</span>(<span class="string">"{error}"</span>);
+    }
+}</code></pre></div><h5 id="api-replacements-and-constructor-changes"><a class="doc-anchor" href="#api-replacements-and-constructor-changes">§</a>API replacements and constructor changes</h5>
+<ul>
+<li>Replace the removed <code>to_writer</code> and <code>to_writer_with_options</code> functions with <code>to_fmt_writer*</code> for <code>std::fmt::Write</code> targets or <code>to_io_writer*</code> for <code>std::io::Write</code> targets.</li>
+<li>Construct configuration with <code>options!</code>, <code>budget!</code>, <code>ser_options!</code>, <code>alias_limits!</code>, and <code>render_options!</code>. Configuration and public request/result structs are non-exhaustive so fields can be added compatibly; use constructors such as <code>ResolvedInclude::new</code> when returning include content. Fields themselves are no longer deprecated.</li>
+<li><code>ExternalMessageSource::Parser</code> now carries the parser’s <code>ScanError</code>, and the <code>source</code> field of <code>Error::ExternalMessage</code> is boxed. Prefer <code>..</code> when matching fields you do not need.</li>
+<li>Create weak anchors from a borrowed strong pointer, for example <code>RcWeakAnchor::from(&amp;rc)</code>; consuming a strong pointer no longer creates a weak anchor that immediately dangles.</li>
+<li>The direct serializer’s <code>with_indent</code> and <code>with_options</code> constructors validate settings and return <code>Result</code>; options are passed by value. <code>Serializer::new</code> follows <code>SerializerOptions::default</code>, including compact list indentation. <code>SerializerOptions</code> is <code>Clone</code>, but intentionally not <code>Copy</code>.</li>
+<li><code>read</code> now returns <code>impl Iterator</code>, matching the other streaming entry points and avoiding an allocation. Code that explicitly required a boxed iterator can wrap it with <code>Box::new</code>.</li>
+<li>Concrete formatter wrappers such as <code>DefaultMessageFormatterWithLocalizer</code> and <code>UserMessageFormatterWithLocalizer</code> are no longer public, and serializer helper types such as <code>TupleSer</code> are now opaque implementation details. Use the returned <code>impl MessageFormatter</code> values or <code>serde::Serializer</code> associated types instead. When both serialization and deserialization are enabled, the new root aliases <code>SerializeError</code> and <code>DeserializeError</code> distinguish their error types.</li>
+</ul>
+<h4 id="executable"><a class="doc-anchor" href="#executable">§</a>Executable</h4>
+<p>The <code>serde-saphyr</code> CLI checks a YAML file against its budget and reports validation errors
+with a line number, column, and excerpt. It uses <code>include_fs</code> for filesystem-backed includes.</p>
+<div class="example-wrap"><pre class="language-bash"><code>serde-saphyr path/to/file.yaml</code></pre></div>
+<p>With <code>miette</code>, the CLI displays graphical diagnostics. Use <code>--plain</code> for plain-text output.</p>
+<div class="example-wrap"><pre class="language-bash"><code>serde-saphyr --plain path/to/file.yaml</code></pre></div>
+<p>If you want to allow file inclusion (<code>!include</code> tags) during parsing, configure the filesystem root path using <code>--include</code>:</p>
+<div class="example-wrap"><pre class="language-bash"><code>serde-saphyr --include path/to/root path/to/file.yaml</code></pre></div><h3 id="configuration-and-safety-controls"><a class="doc-anchor" href="#configuration-and-safety-controls">§</a>Configuration and safety controls</h3><h4 id="options"><a class="doc-anchor" href="#options">§</a>Options</h4>
+<p>Serde-saphyr provides control over serialization and deserialization behavior. We generally welcome feature requests, but we also recognize that not every user wants every feature enabled by default.</p>
+<p>To support different use cases, most behavior can be enabled, disabled, or tuned via <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/options/struct.Options.html">Options</a> (deserializers) and <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/ser/options/struct.SerializerOptions.html">SerializerOptions</a> (serializers). Serde-saphyr uses a macro-driven approach based on the <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/macro.options.html"><code>options!</code></a>, <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/macro.budget.html"><code>budget!</code></a>, and <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/macro.ser_options.html"><code>ser_options!</code></a> macros.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde_saphyr::DuplicateKeyPolicy;
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>options = <span class="macro">serde_saphyr::options!</span> {
+     budget: <span class="macro">serde_saphyr::budget!</span> {
+         max_documents: <span class="number">2</span>,
+     },
+     duplicate_keys: DuplicateKeyPolicy::LastWins,
+ };
+}</code></pre></div>
+<p><a href="https://doc.rust-lang.org/book/ch05-01-defining-structs.html">Struct literals</a> cannot be used because option structures are non-exhaustive (to allow new fields without an API-breaking change).</p>
+<h4 id="pathological-inputs--budgets"><a class="doc-anchor" href="#pathological-inputs--budgets">§</a>Pathological inputs &amp; budgets</h4>
+<p>Fuzzing shows that certain adversarial inputs can make YAML parsers consume excessive time or memory, enabling denial-of-service scenarios. To counter this, <code>serde-saphyr</code> offers a configurable <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/budget/struct.Budget.html"><code>Budget</code></a>, available through <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Options.html"><code>Options</code></a>. It accounts for parser events, retained copies used to replay anchors, and property-interpolation depth and work. Defaults are intentionally quite permissive; tighten them when you know your input shape, or disable the budget if you only parse YAML you generate yourself.
+During <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/fn.from_reader_with_options.html">reader</a>-based deserialization, serde-saphyr does not buffer the entire payload; it parses incrementally, counting bytes and enforcing configured budgets.
+Reader-based APIs enforce configured byte and structural limits while reading. When <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/fn.read_with_options.html">streaming</a> from the reader through the iterator, other budget limits apply on a per-document basis, since such a reader may be expected to stream indefinitely. The total size of the input is not limited in this case.
+To find the typical budget requirements for your file, use our <a href="https://verdanta.tech/yva/">web demo</a> or run the <code>main()</code> executable of this library, providing a YAML file path as a program parameter. You can also fetch the budget programmatically by registering a closure with <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Options.html#method.with_budget_report"><code>Options::with_budget_report</code></a>.</p>
+<h4 id="indentation-checking"><a class="doc-anchor" href="#indentation-checking">§</a>Indentation checking</h4>
+<p>Adding or removing a single space in YAML indentation may result in a document that is still syntactically correct but semantically wrong. To mitigate such issues, <code>serde-saphyr</code> can enforce indentation rules during deserialization via <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/enum.RequireIndent.html"><code>RequireIndent</code></a>.</p>
+<p>You can require the number of indentation columns to be consistent throughout the document, ensure it is even, or enforce that it is divisible by a specific number (for example, 4 or 6). Configure the desired policy using <code>Options</code>.</p>
+<p>Set <code>strict_indentation: true</code> in <code>options!</code> to enforce YAML indentation rules for flow collections (<code>[...]</code> and <code>{...}</code>), including their entries, delimiters, and multiline scalar content. It also rejects under-indented quoted scalar continuations in block context and tabs before quoted continuations. This also applies to included YAML. The default is <code>false</code>, allowing these forms for compatibility.</p>
+<p>Set <code>block_scalar_indent_at_least_one: true</code> to give auto-detected block scalars at least one column of indentation (matching libyaml).</p>
+<h4 id="duplicate-keys"><a class="doc-anchor" href="#duplicate-keys">§</a>Duplicate keys</h4>
+<p>Duplicate key handling is configurable. By default it’s an error; “first wins”, “last wins”, and <code>PassThrough</code> strategies are available via <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/options/struct.Options.html"><code>Options</code></a>. <code>PassThrough</code> delegates duplicate handling to the receiving Serde visitor; see <a href="#duplicate-mapping-entries">the migration note</a>. The duplicate key policy applies not just to strings but also to other types (if used as keys when deserializing into a map).</p>
+<p>With <code>Error</code>, <code>FirstWins</code>, and <code>LastWins</code>, YAML integer keys are parsed to their numeric meaning before checking for duplicates, regardless of the target Rust type. For example, <code>0xB</code> and <code>11</code> are the same integer key, even in a <code>HashMap&lt;String, _&gt;</code>. This comparison uses exact integer values within the supported <code>i128</code>/<code>u128</code> range and respects <code>legacy_octal_numbers</code>; values outside that range retain text-based comparison. The same rule applies inside composite keys. Merge expansion uses this comparison under every duplicate key policy.</p>
+<p>With <code>allow_numeric_underscores: false</code>, underscores are disallowed in numbers,
+so plain <code>1_000</code> is a string key distinct from the integer key <code>1000</code>. The same
+restriction applies inside composite keys and during merge expansion. Deserializing
+an underscored key into an integer is an error; an explicit <code>!!int</code> tag does not
+override the restriction.</p>
+<p>With <code>lowercase_radix_prefixes_only: true</code>, the same shared integer parser rejects
+uppercase radix prefixes: plain <code>0XFF</code> is a string key distinct from <code>255</code> and
+<code>0xFF</code>, including inside composite keys and during merge expansion. Integer key
+targets and explicit <code>!!int</code> tags cannot override the restriction. With the default
+<code>false</code>, all three spellings compare as the same integer key.</p>
+<p>With <code>leading_zero_numbers_as_strings: true</code>, plain <code>010</code> stays distinct from
+the integer <code>8</code>, including when <code>legacy_octal_numbers</code> is enabled. Numeric targets
+and explicit numeric tags reject <code>010</code>; string targets preserve its spelling.
+The restriction applies recursively to composite keys and during merge expansion.</p>
+<p>With <code>null_as_string: true</code>, an untagged null-like key and a string key with the
+same text compare equally, including inside composite keys and during merge
+expansion. <code>LastWins</code> buffers the remaining mapping when it reaches such a key
+so the target receives the winning entry even if it distinguishes null from text.</p>
+<p>Deserialization into a string still preserves the original scalar spelling: <code>0xB</code> becomes <code>"0xB"</code>. “First wins” and “last wins” retain the selected entry’s spelling and value; when integer keys require numeric comparison, “last wins” buffers the remaining mapping to select entries before passing them to Serde. Quoted keys and keys tagged <code>!!str</code> remain strings, so <code>"0xB"</code> and <code>"11"</code> are distinct keys. Duplicate checking uses YAML key identity; the target Rust map can still combine distinct YAML keys if they become equal after deserialization.</p>
+<p>Local tags retain their resolved identity and scalar spelling when comparing keys,
+including inside composite keys. For example, <code>!str foo</code> differs from <code>!!str foo</code>,
+and <code>!int 1</code> differs from <code>1</code>. This prevents local enum selectors from colliding
+with type annotations or untagged values. Likewise, <code>!int 0xB</code> and <code>!int 11</code> are
+distinct because their payload may be an enum’s string value. Untagged, unquoted
+integer keys such as <code>0xB</code> and <code>11</code> already compare by numeric value, as do keys
+explicitly tagged <code>!!int</code>. Equivalent local tags written through different <code>%TAG</code>
+handles or verbatim syntax still compare equally.</p>
+<p>Discarded duplicate values have no requested Rust type. Their robotics extension
+tags may have been enum selectors, so deferred robotics shape checks do not run on them.
+Global tag checks and <code>reject_unsupported_tags</code> still apply while reading the input.</p>
+<p>Buffered “last wins” entries use the same replay mechanism as struct fields: trailing comments and comments nested inside buffered values are not preserved, and nested <code>Spanned::referenced</code> locations use the buffered value’s reference location. The default error policy and “first wins” do not require this additional buffering.</p>
+<h4 id="booleans"><a class="doc-anchor" href="#booleans">§</a>Booleans</h4>
+<p>By default, if the target field is boolean, serde-saphyr will attempt to interpret standard YAML 1.1 values as boolean (not just <code>false</code> but also <code>no</code>, etc.).
+If you do not want this (or if you are parsing into a JSON Value where it might be incorrectly inferred), set <code>strict_booleans</code> to true in <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/options/struct.Options.html"><code>Options</code></a>.</p>
+<p>With <code>strict_booleans: true</code>, the accepted spellings are <code>true</code>, <code>True</code>, <code>TRUE</code>, <code>false</code>, <code>False</code>, and <code>FALSE</code>.
+Other capitalization, such as <code>tRuE</code>, remains a string during type inference and is rejected when the target is <code>bool</code>.</p>
+<h3 id="deserialization-patterns-and-yaml-types"><a class="doc-anchor" href="#deserialization-patterns-and-yaml-types">§</a>Deserialization patterns and YAML types</h3><h4 id="rust-types-as-schema"><a class="doc-anchor" href="#rust-types-as-schema">§</a>Rust types as schema</h4>
+<p>To address the “Norway problem,” the target Rust types serve as an explicit schema. Because the parser knows whether a field expects a string or a boolean, it can correctly accept <code>1.2</code> either as a number or as the string <code>"1.2"</code>, and interpret the common YAML boolean shorthands (<code>y</code>, <code>on</code>, <code>n</code>, <code>off</code>) as actual booleans when appropriate (can be disabled). Likewise, <code>0x2A</code> is parsed as a hexadecimal integer when the target field is numeric, and as a string when the target is <code>String</code>. As with <a href="https://hitchdev.com/strictyaml/why/implicit-typing-removed/">StrictYAML</a>, <strong>serde-saphyr</strong> uses the Rust type system as the schema for typed deserialization. Integer key comparison is an exception: <a href="#duplicate-keys">duplicate checking</a> uses the integer’s numeric meaning while preserving its original spelling for string targets.</p>
+<p>Quoted and block scalars without an explicit type tag, and scalars tagged with
+standalone <code>!</code>, remain strings and are rejected for numeric and boolean targets.
+Explicit standard tags still apply to quoted scalars, such as <code>!!int "16"</code>.</p>
+<p>YAML null values are rejected for string targets by default. Set <code>null_as_string: true</code>
+to accept plain null-like scalars as their text in string keys and values. See
+<a href="#null-values-for-string-fields">null values for string fields</a> for the difference from
+<code>serde_yaml</code> and the available representations.</p>
+<p>Schema-based parsing can be disabled by setting <code>no_schema</code> to true in <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Options.html"><code>Options</code></a>. In this case all <em>unquoted</em> values that are parsed into strings, but can be understood as something else, are rejected. This can be used for enforcing compatibility with another YAML parser that reads the same content and requires this quoting. Default setting is false.</p>
+<p>Legacy octal notation such as <code>0052</code> can be enabled via <code>Options</code>, but it is disabled by default.
+For untyped values, <a href="#numeric-looking-strings-in-untyped-values">numeric spelling options</a>
+can preserve leading-zero, underscored, and uppercase-prefixed numbers as strings.
+All three options also restrict numeric parsing for typed
+targets and explicit numeric tags.</p>
+<p>The concept that “Rust code is the schema” naturally extends to implemented support for <a href="https://crates.io/crates/validator"><code>validator</code></a> and <a href="https://crates.io/crates/garde"><code>garde</code></a>, as these crates allow annotations to be added directly to Rust types, providing even stricter control over permissible values.</p>
+<h4 id="multiple-documents"><a class="doc-anchor" href="#multiple-documents">§</a>Multiple documents</h4>
+<p>Multiple documents can be deserialized into a <code>Vec&lt;T&gt;</code> with
+<a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/fn.from_multiple.html"><code>serde_saphyr::from_multiple</code></a>
+for strings or <code>from_slice_multiple</code> for UTF-8 byte slices. Both support owned values and values
+that borrow from the input, with <code>_with_options</code> variants for custom options. Empty and null-like
+documents are skipped; other documents retain their input order.
+Use an enum to represent diverse documents while retaining strong typing on the Rust side.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Debug, Deserialize, PartialEq)]
+</span><span class="kw">enum </span>Document {
+    <span class="attr">#[serde(rename = <span class="string">"person"</span>)]
+    </span>Person { name: String, age: u8 },
+    <span class="attr">#[serde(rename = <span class="string">"pet"</span>)]
+    </span>Pet { kind: String },
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>input = <span class="string">r#"---
+ person:
+   name: Alice
+   age: 30
+---
+ pet:
+  kind: cat
+---
+ person:
+   name: Bob
+   age: 25
+"#</span>;
+    <span class="kw">let </span>docs: Vec&lt;Document&gt; =
+        serde_saphyr::from_multiple(input).expect(<span class="string">"valid YAML stream"</span>);
+}</code></pre></div>
+<p>To choose a different collection, use
+<a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/fn.from_str_multiple.html"><code>serde_saphyr::from_str_multiple</code></a>.
+It supports any collection implementing <code>Default + Extend&lt;T&gt;</code>, such as <code>Vec&lt;T&gt;</code>, <code>VecDeque&lt;T&gt;</code>,
+<code>BTreeSet&lt;T&gt;</code>, or custom storage like <a href="https://docs.rs/smallvec/latest/smallvec/struct.SmallVec.html"><code>SmallVec&lt;T&gt;</code></a>.
+Documents are added in input order, but sets may change the order or discard duplicates. Explicit
+type arguments specify both the document and collection types. Specifying the document type also
+resolves ambiguity when the collection implements <code>Extend</code> for multiple item types:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::collections::BTreeSet;
+
+<span class="kw">let </span>input = String::from(<span class="string">"pear\n---\napple\n---\npear\n"</span>);
+<span class="kw">let </span>names = serde_saphyr::from_str_multiple::&lt;<span class="kw-2">&amp;</span>str, BTreeSet&lt;<span class="kw">_</span>&gt;&gt;(<span class="kw-2">&amp;</span>input).unwrap();
+<span class="macro">assert_eq!</span>(names, BTreeSet::from([<span class="string">"apple"</span>, <span class="string">"pear"</span>]));</code></pre></div>
+<p>The same collection support is available for <code>from_bytes_multiple</code> and both <code>_with_options</code> variants.</p>
+<p>To process documents one at a time, use <code>serde_saphyr::read</code> or
+<code>read_with_options</code>. After a syntax error, calling <code>next()</code> again attempts to
+resume at the next recognizable YAML document boundary. The validating readers
+(<code>read_valid</code>, <code>read_validate</code> and their options variants) do the same.</p>
+<p><strong>Recovery is best effort.</strong> A <code>---</code> line in a malformed quoted scalar can
+cause the reader to return a fragment of that scalar as a later <code>Ok</code> value.
+If you cannot accept fragments, collect into <code>Result&lt;Vec&lt;_&gt;, _&gt;</code> to stop at
+the first error. Invalid options, input I/O or decoding failures, and any
+budget breach, including a per-document limit, end iteration.</p>
+<h4 id="nested-enums"><a class="doc-anchor" href="#nested-enums">§</a>Nested enums</h4>
+<p>Externally tagged enums nest naturally in YAML as maps keyed by the variant name.
+This enables strict, expressive models (enums with associated data) instead of generic maps.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Deserialize)]
+</span><span class="kw">struct </span>Move {
+  by: f32,
+  constraints: Vec&lt;Constraint&gt;,
+}
+
+<span class="attr">#[derive(Deserialize)]
+</span><span class="kw">enum </span>Constraint {
+  StayWithin { x: f32, y: f32, r: f32 },
+  MaxSpeed { v: f32 },
+}
+
+<span class="kw">fn </span>main() {
+<span class="kw">let </span>yaml = <span class="string">r#"
+- by: 10.0
+  constraints:
+    - StayWithin:
+        x: 0.0
+        y: 0.0
+        r: 5.0
+    - StayWithin:
+        x: 4.0
+        y: 0.0
+        r: 5.0
+    - MaxSpeed:
+        v: 3.5
+      "#</span>;
+
+  <span class="kw">let </span>robot_moves: Vec&lt;Move&gt; = serde_saphyr::from_str(yaml).unwrap();
+  <span class="macro">println!</span>(<span class="string">"Parsed {} moves"</span>, robot_moves.len());
+  }</code></pre></div>
+<p>There are two variants of the deserialization functions: from_* and from_*_with_options. The latter accepts an <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/options/struct.Options.html">Options</a>
+object that allows you to configure budget and other aspects of parsing. For larger projects that require consistent parsing behavior, we recommend defining a wrapper function so that all option and budget settings are managed in one place (see examples/wrapper_function.rs).</p>
+<h4 id="tuple-enum-variants"><a class="doc-anchor" href="#tuple-enum-variants">§</a>Tuple enum variants</h4>
+<p>It is possible to deserialize tuple enum variants:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Debug, PartialEq, Eq, Deserialize)]
+</span><span class="kw">pub enum </span>Value {
+  Expression(String),
+  Pair(String, i32),
+}
+
+<span class="attr">#[derive(Debug, PartialEq, Eq, Deserialize)]
+</span><span class="kw">pub struct </span>Context {
+    value: Value,
+}</code></pre></div>
+<p><code>serde_saphyr::from_str::&lt;Context&gt;(yaml)</code> would take the <code>value: !Expression 1 + 1</code> or <code>value: !Pair [a, 12]</code>. Both YAML lists and Rust tuples allow their elements to have different types.</p>
+<p>To verify support for polymorphism of arbitrary objects, not just enums, <code>serde-saphyr</code> is also tested with <a href="https://crates.io/crates/typetag">typetag</a>.</p>
+<h4 id="composite-keys"><a class="doc-anchor" href="#composite-keys">§</a>Composite keys</h4>
+<p>YAML supports complex (non-string) mapping keys. Rust maps can mirror this, allowing you to parse such structures directly.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::{Deserialize};
+<span class="kw">use </span>std::collections::HashMap;
+
+<span class="attr">#[derive(Debug, PartialEq, Eq, Hash, Deserialize)]
+</span><span class="kw">struct </span>Point {
+  x: i32,
+  y: i32
+}
+
+<span class="attr">#[derive(Debug, PartialEq, Deserialize)]
+</span><span class="kw">struct </span>Transform {
+    <span class="comment">// Transform between locations
+    </span>map: HashMap&lt;Point, Point&gt;,
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>yaml = <span class="string">r#"
+    map:
+      {x: 1, y: 2}: {x: 3, y: 4}
+      {x: 5, y: 6}: {x: 7, y: 8}
+    "#</span>;
+    <span class="kw">let </span>transform: Transform = serde_saphyr::from_str(yaml).unwrap();
+    <span class="macro">println!</span>(<span class="string">"{} entries"</span>, transform.map.len());
+}</code></pre></div><h4 id="binary-scalars"><a class="doc-anchor" href="#binary-scalars">§</a>Binary scalars</h4>
+<p><code>!!binary</code>-tagged YAML values are base64-decoded when deserializing into <code>Vec&lt;u8&gt;</code> or <code>String</code> (reporting an error if they are not valid UTF-8).</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Debug, Deserialize, PartialEq)]
+</span><span class="kw">struct </span>Blob {
+    data: Vec&lt;u8&gt;,
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>blob: Blob = serde_saphyr::from_str(<span class="string">"data: !!binary aGVsbG8="</span>).unwrap();
+    <span class="macro">assert_eq!</span>(blob.data, <span class="string">b"hello"</span>);
+}</code></pre></div>
+<p><strong>Important</strong>: some projects add the <code>!!binary</code> tag while actually expecting a <em>verbatim string value</em> (for example, the literal string <code>"aGVsbG8="</code>). This works with parsers that simply ignore the tag. However, <code>serde-saphyr</code> decodes <code>!!binary</code> values by default, attempting to interpret them as UTF-8 bytes.</p>
+<p>If you use <code>!!binary</code> only as a documentation or annotation tag, enable <code>ignore_binary_tag_for_string = true</code> in <code>Options</code>.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Deserialize)]
+</span><span class="kw">struct </span>ContainsString {
+    name: String,
+}
+
+<span class="kw">fn </span>main() -&gt; <span class="prelude-ty">Result</span>&lt;(), serde_saphyr::Error&gt; {
+    <span class="kw">let </span>value: ContainsString = serde_saphyr::from_str_with_options(
+        <span class="string">"name: !!binary H4sIAA=="</span>,
+        <span class="macro">serde_saphyr::options!</span> {
+            ignore_binary_tag_for_string: <span class="bool-val">true
+        </span>},
+    )<span class="question-mark">?</span>;
+    <span class="macro">assert_eq!</span>(value.name, <span class="string">"H4sIAA=="</span>);
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p><code>!!binary</code> for other types like <code>Vec&lt;u8&gt;</code> will stay supported.</p>
+<h4 id="deserializing-into-abstract-json-value"><a class="doc-anchor" href="#deserializing-into-abstract-json-value">§</a>Deserializing into abstract JSON Value</h4>
+<p>When the document shape is unknown, deserialize into <a href="https://docs.rs/serde_json/latest/serde_json/value/index.html"><code>serde_json::Value</code></a>.
+Serde asks the parser to infer each value through <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Deserializer.html#method.deserialize_any"><code>deserialize_any</code></a>.
+JSON object keys deserialize as strings, so composite YAML keys are rejected.
+Serde receives entries in source order. Enable <code>serde_json</code>’s <code>preserve_order</code> feature to retain that order.</p>
+<h5 id="parsing-yaml-for-json-output"><a class="doc-anchor" href="#parsing-yaml-for-json-output">§</a>Parsing YAML for JSON output</h5>
+<p>This recipe reads one YAML document. It keeps identifiers such as <code>0012</code> and words
+such as <code>off</code> as strings, preserves the base64 text of <code>!!binary</code> values, and rejects
+merge keys and unsupported tags. The defaults already reject duplicate YAML keys
+and non-finite numbers when reading into <code>Value</code>.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde_json::{Value, json};
+<span class="kw">use </span>serde_saphyr::{Error, MergeKeyPolicy, from_str_with_options, options};
+
+<span class="kw">fn </span>parse_for_json(yaml: <span class="kw-2">&amp;</span>str) -&gt; <span class="prelude-ty">Result</span>&lt;Value, Error&gt; {
+    <span class="kw">let </span>options = <span class="macro">options!</span> {
+        strict_booleans: <span class="bool-val">true</span>,
+        leading_zero_numbers_as_strings: <span class="bool-val">true</span>,
+        no_schema: <span class="bool-val">true</span>,
+        merge_keys: MergeKeyPolicy::Error,
+        reject_unsupported_tags: <span class="bool-val">true</span>,
+        ignore_binary_tag_for_string: <span class="bool-val">true</span>,
+    };
+    from_str_with_options(yaml, options)
+}
+
+<span class="kw">let </span>value = parse_for_json(<span class="string">"id: 0012\nmode: off\nactive: true\ndata: !!binary SGk="</span>).unwrap();
+<span class="macro">assert_eq!</span>(
+    value,
+    <span class="macro">json!</span>({<span class="string">"id"</span>: <span class="string">"0012"</span>, <span class="string">"mode"</span>: <span class="string">"off"</span>, <span class="string">"active"</span>: <span class="bool-val">true</span>, <span class="string">"data"</span>: <span class="string">"SGk="</span>})
+);
+<span class="macro">assert_eq!</span>(parse_for_json(<span class="string">"'1': 42"</span>).unwrap(), <span class="macro">json!</span>({<span class="string">"1"</span>: <span class="number">42</span>}));
+<span class="macro">assert_eq!</span>(parse_for_json(<span class="string">"0x10"</span>).unwrap(), <span class="macro">json!</span>(<span class="number">16</span>));
+
+<span class="kw">for </span>yaml <span class="kw">in </span>[
+    <span class="string">"1: 42"</span>,               <span class="comment">// numeric key
+    </span><span class="string">"? [a, b]\n: 1"</span>,       <span class="comment">// composite key
+    </span><span class="string">"a: 1\na: 2"</span>,          <span class="comment">// duplicate key
+    </span><span class="string">"value: .nan"</span>,         <span class="comment">// non-finite number
+    </span><span class="string">"&lt;&lt;: {a: 1}"</span>,          <span class="comment">// merge key
+    </span><span class="string">"value: !custom text"</span>, <span class="comment">// unsupported tag
+    </span><span class="string">"a: 1\n---\nb: 2"</span>,     <span class="comment">// multiple documents
+</span>] {
+    <span class="macro">assert!</span>(parse_for_json(yaml).is_err(), <span class="string">"accepted {yaml:?}"</span>);
+}</code></pre></div>
+<p><strong>Keys.</strong> By default, <code>1</code> and <code>"1"</code> are distinct <a href="#duplicate-keys">YAML keys</a>, but
+both become the JSON key <code>"1"</code> and the second value replaces the first.
+Here <code>no_schema: true</code> rejects the plain numeric key because Serde requests a
+string. It still lets the value <code>42</code> become a number. If your application requires
+unique keys after conversion, check for collisions in a custom Serde visitor
+before inserting each entry.</p>
+<p><strong>Numbers.</strong> YAML syntax still applies. For example, <code>0x10</code> becomes <code>16</code>. Quote
+identifiers and numbers when you need to preserve their exact text. To require
+JSON syntax in the input, use <code>serde_json::from_str</code>.</p>
+<h5 id="local-tags-and-non-finite-numbers"><a class="doc-anchor" href="#local-tags-and-non-finite-numbers">§</a>Local tags and non-finite numbers</h5>
+<p>Set <code>Options::local_tags_as_maps</code> to <code>true</code> to read a node with a local tag
+as a single-entry map. The resolved tag name without the leading <code>!</code> is the key.
+The tagged scalar, sequence, or mapping is the value. Tag validation and
+include resolution happen before the value reaches the visitor.</p>
+<p>By default, <code>deserialize_any</code> rejects <code>.nan</code>, <code>.inf</code>, and <code>-.inf</code> with an error and source location.
+Set <code>Options::non_finite_float_policy</code> to choose how these values are delivered:</p>
+<div class="table"><table><thead><tr><th>Policy</th><th>Behavior</th></tr></thead><tbody>
+<tr><td><code>Reject</code></td><td>Rejects non-finite floats in <code>deserialize_any</code>; this is the default behavior. Direct <code>f32</code>/<code>f64</code> targets are unaffected.</td></tr>
+<tr><td><code>AsString</code></td><td>Passes canonical strings (<code>".nan"</code>, <code>".inf"</code>, <code>"-.inf"</code>) to the visitor in <code>deserialize_any</code>. Direct <code>f32</code>/<code>f64</code> targets are unaffected.</td></tr>
+<tr><td><code>PassThrough</code></td><td>Passes actual non-finite floats to the visitor in <code>deserialize_any</code>. JSON’s <code>Value</code> visitor converts them to <code>Null</code> without an error. Direct <code>f32</code>/<code>f64</code> targets are unaffected.</td></tr>
+<tr><td><code>RejectAlways</code></td><td>Rejects non-finite floats both in <code>deserialize_any</code> and when deserializing directly into <code>f32</code>/<code>f64</code> targets.</td></tr>
+<tr><td><code>Strict</code></td><td>Everything <code>RejectAlways</code> does, plus rejects non-zero literals that underflow to <code>0.0</code>/<code>-0.0</code> for the target float type (such as <code>1e-400</code> for <code>f64</code> or <code>1e-50</code> for <code>f32</code>). Subnormal results (such as <code>1e-320</code> for <code>f64</code> or <code>1e-40</code> for <code>f32</code>) and literal zeros (<code>0</code>, <code>0.0</code>, <code>-0.0</code>, <code>0e10</code>, <code>0.000e-5</code>) remain accepted.</td></tr>
+</tbody></table>
+</div>
+<p>For example, to preserve non-finite values as strings in JSON:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde_saphyr::{NonFiniteFloatPolicy, from_str_with_options, options};
+
+<span class="kw">let </span>options = <span class="macro">options!</span> {
+    non_finite_float_policy: NonFiniteFloatPolicy::AsString,
+};
+<span class="kw">let </span>value: serde_json::Value = from_str_with_options(<span class="string">"value: .NaN"</span>, options).unwrap();
+<span class="macro">assert_eq!</span>(value[<span class="string">"value"</span>], <span class="string">".nan"</span>);</code></pre></div>
+<p>Overflowing literals such as <code>1e999</code> follow the same policy in <code>deserialize_any</code>: <code>Reject</code>,
+<code>RejectAlways</code>, and <code>Strict</code> return an error, <code>AsString</code> produces <code>".inf"</code>, and <code>PassThrough</code>
+sends infinity to the visitor. Untagged quoted scalars and <code>!!str</code> scalars remain strings.
+Under <code>PassThrough</code>, <code>Reject</code>, and <code>AsString</code>, direct <code>f32</code>/<code>f64</code> targets are unaffected: they
+accept YAML non-finite spellings and reject overflowing decimal literals. Under <code>RejectAlways</code>
+and <code>Strict</code>, direct <code>f32</code>/<code>f64</code> targets reject YAML non-finite spellings with
+<code>Error::NonFiniteFloat</code>; under <code>Strict</code>, non-zero literals that round to zero for the target
+type return <code>Error::FloatUnderflow</code>.</p>
+<p>When Serde buffers a float for <code>#[serde(untagged)]</code> or <code>#[serde(flatten)]</code>, serde-saphyr
+checks it as an <code>f64</code> in <code>deserialize_any</code>. If the target is <code>f32</code>, Serde then narrows the
+buffered value, which can overflow to infinity or underflow to zero even under <code>Strict</code>.</p>
+<div class="table"><table><thead><tr><th>YAML input</th><th>Direct <code>f32</code> under <code>Strict</code></th><th>Buffered <code>f32</code> under <code>Strict</code></th></tr></thead><tbody>
+<tr><td><code>.inf</code></td><td>Error</td><td>Error</td></tr>
+<tr><td><code>1e40</code></td><td>Error</td><td>Positive infinity</td></tr>
+<tr><td><code>1e-50</code></td><td>Error</td><td><code>0.0</code></td></tr>
+<tr><td><code>1e-400</code></td><td>Error</td><td>Error</td></tr>
+</tbody></table>
+</div>
+<p>The YAML 1.2 Core schema allows a sign on <code>.inf</code> only, so plain <code>+.nan</code> and <code>-.nan</code> infer as
+strings under every policy. These spellings also remain valid unquoted string values and
+mapping keys with <code>no_schema: true</code>. Direct <code>f32</code>/<code>f64</code> targets and explicit <code>!!float</code> tags
+still read them as NaN. Explicit <code>!!float</code> scalars preserve the supplied NaN sign when
+deserialized as floats; direct untagged float targets keep their existing behavior.</p>
+<h4 id="borrowed-string-deserialization"><a class="doc-anchor" href="#borrowed-string-deserialization">§</a>Borrowed string deserialization</h4>
+<p>serde-saphyr supports zero-copy deserialization for string fields when using <code>from_str</code>, <code>from_slice</code>,
+<code>from_multiple</code>, or <code>from_slice_multiple</code> (including their <code>_with_options</code> variants). This allows
+deserializing into <code>&amp;str</code> fields that borrow directly from the input, avoiding allocation overhead.
+For multiple documents, use <code>from_multiple</code> for strings or <code>from_slice_multiple</code> for UTF-8 byte
+slices to collect into a <code>Vec&lt;T&gt;</code>. The <code>from_str_multiple</code> and <code>from_bytes_multiple</code> families
+support borrowing into any collection implementing <code>Default + Extend&lt;T&gt;</code>. All of these functions
+also support owned values.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Debug, Deserialize)]
+</span><span class="kw">struct </span>Data&lt;<span class="lifetime">'a</span>&gt; {
+    name: <span class="kw-2">&amp;</span><span class="lifetime">'a </span>str,
+    value: i32,
+}
+
+<span class="kw">let </span>yaml = <span class="string">"name: hello\nvalue: 42\n"</span>;
+<span class="kw">let </span>data: Data = serde_saphyr::from_str(yaml).unwrap();
+<span class="macro">assert_eq!</span>(data.name, <span class="string">"hello"</span>);</code></pre></div><h4 id="utf-16"><a class="doc-anchor" href="#utf-16">§</a>UTF-16</h4>
+<p>Reader-based entry points (<code>from_reader</code>, <code>from_reader_with_options</code>,
+<code>read</code>, and <code>read_with_options</code>) accept BOM-marked UTF-8, UTF-16LE, and
+UTF-16BE. If no recognized BOM is present, reader input is treated as UTF-8. String- and slice-based entry
+points take UTF-8 only.</p>
+<h3 id="yaml-composition-comments-and-external-values"><a class="doc-anchor" href="#yaml-composition-comments-and-external-values">§</a>YAML composition, comments, and external values</h3><h4 id="anchors"><a class="doc-anchor" href="#anchors">§</a>Anchors</h4>
+<p>Anchor defines the value that can be referenced elsewhere. A value, referenced by the anchor, can also be used as a key:</p>
+<div class="example-wrap"><pre class="language-yaml"><code>  aaa: &amp;anchor zzz
+  *anchor : *anchor
+</code></pre></div>
+<p>It produces <code>{"aaa": "zzz", "zzz": "zzz"}</code>. Mind space before semicolon (‘:’) is required, as semicolon is a otherwise
+a valid part of the key.</p>
+<h4 id="merge-keys"><a class="doc-anchor" href="#merge-keys">§</a>Merge keys</h4>
+<p><code>serde-saphyr</code> supports merge keys, which reduce redundancy and verbosity by specifying shared key-value pairs once and then reusing them across multiple mappings. Here is an example with merge keys (inherited properties):</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="doccomment">/// Configuration to parse into. Does not include "defaults"
+</span><span class="attr">#[derive(Debug, Deserialize, PartialEq)]
+</span><span class="kw">struct </span>Config {
+    development: Connection,
+    production: Connection,
+}
+
+<span class="attr">#[derive(Debug, Deserialize, PartialEq)]
+</span><span class="kw">struct </span>Connection {
+    adapter: String,
+    host: String,
+    database: String,
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>yaml_input = <span class="string">r#"
+defaults: &amp;defaults # Here we define "default configuration"
+  adapter: postgres
+  host: localhost
+
+development:
+  &lt;&lt;: *defaults
+  database: dev_db
+
+production:
+  &lt;&lt;: *defaults
+  database: prod_db
+"#</span>;
+
+    <span class="comment">// Deserialize YAML with anchors, aliases and merge keys into the Config struct
+    </span><span class="kw">let </span>parsed: Config = serde_saphyr::from_str(yaml_input).expect(<span class="string">"Failed to deserialize YAML"</span>);
+
+    <span class="comment">// Define expected Config structure explicitly
+    </span><span class="kw">let </span>expected = Config {
+        development: Connection {
+            adapter: <span class="string">"postgres"</span>.into(),
+            host: <span class="string">"localhost"</span>.into(),
+            database: <span class="string">"dev_db"</span>.into(),
+        },
+        production: Connection {
+            adapter: <span class="string">"postgres"</span>.into(),
+            host: <span class="string">"localhost"</span>.into(),
+            database: <span class="string">"prod_db"</span>.into(),
+        },
+    };
+
+    <span class="comment">// Assert parsed config matches expected
+    </span><span class="macro">assert_eq!</span>(parsed, expected);
+}</code></pre></div>
+<p>Merge keys are standard in YAML 1.1. Although YAML 1.2 no longer includes merge keys in its specification, it doesn’t explicitly disallow them either, and many parsers implement this feature.</p>
+<p>Merge-key handling is configurable with the <code>merge_keys</code> option. The default
+<code>MergeKeyPolicy::Merge</code> expands both implicitly resolved <code>&lt;&lt;</code> entries and explicit
+YAML 1.1 <code>!!merge &lt;&lt;</code> entries. The verbatim <code>!&lt;tag:yaml.org,2002:merge&gt;</code> form and
+equivalent <code>%TAG</code> handles are also recognized. Use <code>MergeKeyPolicy::AsOrdinary</code>
+to accept these as regular mapping keys, or <code>MergeKeyPolicy::Error</code> to reject them.</p>
+<p>The YAML 1.1 <code>!!value</code> tag is recognized but intentionally has no special default-value
+behavior. Its scalar content is deserialized normally, and a tagged <code>=</code> key in an ordinary map
+remains an ordinary <code>"="</code> key. With <code>reject_unsupported_tags: true</code>, this tag is accepted only on that
+exact scalar mapping key. The same strict-mode context check limits <code>!!merge</code> to a scalar <code>&lt;&lt;</code>
+mapping key.</p>
+<h4 id="tags"><a class="doc-anchor" href="#tags">§</a>Tags</h4>
+<p><code>serde-saphyr</code> can capture tags. Applications can use custom tags to express units, priorities, accessibility and the like.</p>
+<p><code>Options::reject_tagged_field_names</code> defaults to <code>true</code>: struct mappings entered through
+Serde’s <code>deserialize_struct</code> reject explicit tags on field names, except standard <code>!!str</code>
+and non-specific <code>!</code> tags. For example, <code>!secret password: token</code> is rejected; put the value
+tag after the colon (<code>password: !secret token</code>). Set the option to <code>false</code> to accept tagged
+field names. See the <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Options.html#structfield.reject_tagged_field_names">option documentation</a>
+for coverage limits involving flattened structs and buffered enum content.</p>
+<p>The <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Tagged.html"><code>Tagged&lt;T&gt;</code></a>
+wrapper stores a value and the resolved YAML tag attached to its node. The tag is represented as an
+<code>Option&lt;String&gt;</code>. An empty string is not a valid tag value; use <code>None</code> instead.</p>
+<p>With <code>local_tags_as_maps</code> enabled, reading <code>!T 5</code> as <code>Tagged&lt;serde_json::Value&gt;</code>
+stores <code>{"T": 5}</code> in the value and <code>Some("!T")</code> in the metadata. Reading it as
+<code>Tagged&lt;u32&gt;</code> stores <code>5</code> and <code>Some("!T")</code> with either setting.</p>
+<p>Tag handles are resolved while parsing. For example, <code>!!str</code> becomes
+<code>tag:yaml.org,2002:str</code>, while the local tag <code>!nanoseconds</code> remains <code>!nanoseconds</code>. Given:</p>
+<div class="example-wrap"><pre class="language-yaml"><code>%TAG !css! tag:app.styles,2026:
+---
+font: !css!important bold</code></pre></div>
+<p>When the <code>font</code> value is deserialized as <code>Tagged&lt;String&gt;</code>, the captured tag is
+<code>Some("tag:app.styles,2026:important")</code>.</p>
+<p>Serialization round-trips the resolved tag identity, but may normalize its source spelling.
+When constructing <code>Tagged&lt;T&gt;</code> directly, a tag beginning with <code>!</code> is local; every other tag identity
+must have valid absolute URI syntax. Characters requiring URI escaping are percent-encoded on
+output.</p>
+<p>When deserializing an enum directly, a local tag matching a variant name selects that
+variant before its payload is interpreted. This includes names such as <code>!timestamp</code>,
+<code>!str</code>, <code>!int</code>, <code>!null</code>, <code>!seq</code>, and <code>!map</code>. These are application tags,
+not standard YAML type annotations, and impose no built-in payload shape.
+For example, a variant renamed <code>timestamp</code> can
+be selected by <code>!timestamp</code> (unit) or <code>!timestamp text</code> (a string newtype). Unit variants
+require empty or null content. <code>Tagged&lt;T&gt;</code> serialization follows the same rule.
+<code>Option&lt;E&gt;</code> preserves the same selector and payload: <code>!timestamp</code> becomes
+<code>Some(E::Timestamp)</code>, and <code>!maybe null</code> becomes <code>Some(E::Maybe(None))</code> when <code>Maybe</code>
+has an optional payload. Untagged plain nulls and <code>!!null</code> scalars with a null spelling
+represent <code>None</code>. Unknown selectors and invalid payloads produce the same
+errors as they do without the outer <code>Option</code>.</p>
+<p>Multi-document APIs retain application-tagged documents and pass them to the target
+deserializer; only untagged and standard-tagged null documents are skipped.</p>
+<p>Matching uses the resolved tag identity: <code>!&lt;!timestamp&gt;</code> is equivalent to the default
+<code>!timestamp</code>, whereas <code>!!timestamp</code> is the global YAML timestamp tag. <code>%TAG</code> directives
+can change that identity. Only resolved standard tags, such as <code>!!str</code> and <code>!!int</code>,
+apply the corresponding YAML type semantics. Local <code>!str</code>, <code>!int</code>, <code>!bool</code>, <code>!float</code>,
+<code>!null</code>, <code>!seq</code>, <code>!map</code>, <code>!timestamp</code>, and <code>!binary</code> are ordinary application tags;
+outside a matching enum context they follow the unsupported-tag policy below.</p>
+<p>A <code>String</code> field reads <code>!!timestamp 2026-12-10</code> as <code>"2026-12-10"</code>. An
+<code>Option&lt;String&gt;</code> field receives <code>Some</code> for a timestamp and <code>None</code> for a missing
+field or YAML null. Borrowable scalars also work with <code>&amp;str</code>. The reader preserves
+the scalar text, including fractional seconds and UTC offsets, without validating
+the date or converting it to an instant. Untyped reads via <code>deserialize_any</code>
+still reject <code>!!timestamp</code>.</p>
+<p>A matching local tag on a unit enum variant is emitted without a payload:
+<code>Tagged(E::Timestamp, Some("!timestamp".into()))</code> writes <code>!timestamp</code>, not
+<code>!timestamp null</code>. The same form round-trips through <code>Option&lt;E&gt;</code>, nested
+options, and tagged wrappers. Reading still accepts an omitted payload or
+an explicit plain <code>null</code> or <code>~</code> for unit variants; non-null payloads are
+rejected. Variants with fields keep their payloads: for example, a tagged
+<code>E::Maybe(None)</code> writes <code>!maybe null</code>, while empty tuple and struct payloads
+retain <code>[]</code> and <code>{}</code>. Ordinary untagged enum serialization is unchanged.</p>
+<p>The standalone <code>!</code> is a separate non-specific tag, not an enum selector. It resolves
+scalars as strings and collections as ordinary sequences or mappings, without changing
+how their children resolve. For example, <code>! [12, ! 12]</code> contains a number and a string.
+This behavior is unchanged by <code>%TAG</code> directives; bare <code>!!</code> is not another spelling of it.</p>
+<p>See the <a href="#yaml-migration-guide">YAML migration guide</a> for examples of upgrading existing documents.</p>
+<p>Migration: replace former local type aliases with standard tags (<code>!int</code> becomes <code>!!int</code>,
+<code>!binary</code> becomes <code>!!binary</code>, and so on); quote strings or use <code>!!str</code>. Tags such as
+<code>!&lt;tag:yaml.org,2002:!str&gt;</code> are also distinct from standard type tags. Intentional
+application extensions (<code>!time</code>, <code>!degrees</code>, <code>!radians</code>, and <code>!include</code>) retain their
+existing meanings. Matching local robotics tags can still select typed enum variants.</p>
+<p>An explicit application tag denotes a present value, including inside <code>NullableTilde&lt;T&gt;</code>
+and <code>Tagged&lt;Option&lt;T&gt;&gt;</code>. Attaching <code>!foo</code> to <code>None</code> still emits <code>!foo null</code>, but that
+node no longer deserializes as absence: its payload must be accepted by the inner type.
+With default options, <code>Tagged&lt;Option&lt;String&gt;&gt;</code> rejects its null payload;
+<code>Tagged&lt;Option&lt;()&gt;&gt;</code> reads it as <code>Some(())</code>. Use an untagged or standard-tagged null
+for absence, or an enum variant with an optional payload for a present tagged value
+whose payload is absent.</p>
+<p>Serde’s generic buffering, including untagged enums, does not provide a variant list
+for that precedence rule. Include expansion and strict tag eligibility still apply.</p>
+<p>By default, unknown application-specific YAML tags remain available for tagged-enum handling and
+are otherwise ignored where possible. Set <code>reject_unsupported_tags: true</code> in <code>Options</code> to reject any
+explicit tag that serde-saphyr does not recognize. This strict mode also rejects custom tags used to
+select enum variants. YAML 1.1 <code>!!merge</code> and <code>!!value</code> tags remain accepted only on their exact
+scalar mapping keys, <code>&lt;&lt;</code> and <code>=</code> respectively; using either tag on a value, a collection, or any
+other scalar is rejected in strict mode. Standard scalar, sequence, and mapping tags
+are accepted only on matching node kinds, even when <code>reject_unsupported_tags</code> is false.
+With the <code>robotics</code> feature and <code>angle_conversions: true</code>, shape checks for
+<code>!degrees</code>, <code>!radians</code>, and <code>!time</code> wait until a non-enum consumer is known.
+Otherwise these local names follow the usual unknown-tag policy. With
+<code>local_tags_as_maps: true</code>, an untyped visitor reads the local tag as a map key.</p>
+<p>Likewise, in strict mode, <code>!include</code> is accepted only when the <code>include</code> crate feature is enabled
+and an include resolver is configured. Tag capture does not bypass normal YAML tag semantics or
+the <code>reject_unsupported_tags</code> option.</p>
+<p>Tagged enums written as <code>!!EnumName VARIANT</code> are also supported, but only for single-level scalar variants. Use mapping-based representations (<code>EnumName: RED</code>) if you need to embed enums within other enums.</p>
+<h4 id="comments"><a class="doc-anchor" href="#comments">§</a>Comments</h4>
+<p>The default <code>comments</code> feature provides <code>Commented&lt;T&gt;</code>, comment positioning, and
+comment-specific budgets. The deserializer’s <code>Options::emit_comments</code> field is
+available with or without this feature. Its default is <code>true</code> when the feature is
+enabled and <code>false</code> otherwise. To keep capture off even if another dependency
+enables <code>serde-saphyr/comments</code>, use <code>serde_saphyr::options! { emit_comments: false }</code>.</p>
+<p>Requesting capture requires the <code>comments</code> feature. Without it, the <code>options!</code>
+macro rejects a literal <code>emit_comments: true</code> at compile time. If a runtime
+expression, direct assignment, or saved configuration sets the field to <code>true</code>,
+deserialization returns <code>Error::InvalidOptions</code> before reading input. A streaming
+reader yields this error once, on its first call to <code>next()</code>.</p>
+<p>When capture is off, the parser still consumes and validates comment bytes.
+It skips comment events and text, so <code>Commented&lt;T&gt;</code> receives an empty comment,
+<code>Budget::max_total_comment_bytes</code> and <code>Budget::max_buffered_comment_events</code> have
+no effect, and comments do not count toward <code>Budget::max_events</code> or
+<code>BudgetReport::events</code>. <code>BudgetReport::total_comment_bytes</code> stays at zero.</p>
+<ul>
+<li>During deserialization, <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Commented.html">Commented</a> captures the relevant YAML comment when capture is enabled.</li>
+<li>During serialization, <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Commented.html">Commented</a> also emits a comment next to a scalar or reference (handy when the reference is far from its definition and needs explanation).</li>
+<li>For container values, a comment attached to the parent value itself, such as <code>root: # comment</code>, is captured only by <code>Commented&lt;Container&gt;</code> and is not inherited by the first child. A comment inside the container, directly above a child key or sequence item, is captured by that child.</li>
+<li>Comments are not copied from anchor definitions through aliases or merge keys. In <code>actual: { &lt;&lt;: *defaults }</code>, a <code>Commented</code> field materialized from <code>&amp;defaults</code> will not receive a comment that was written at the definition site above <code>defaults.port</code>; that comment belongs to the original field.</li>
+<li>For aliases to containers used as nested values, leading comments above the alias follow the same rule as comments inside a direct nested container. In <code>root:\n  # comment\n  *defaults</code>, the comment remains available to the expanded container’s first child rather than being captured as a comment on the alias use itself.</li>
+<li>See example <a href="https://github.com/bourumir-wyngs/serde-saphyr/blob/master/examples/commented.rs">commented.rs</a>.</li>
+</ul>
+<h4 id="properties"><a class="doc-anchor" href="#properties">§</a>Properties</h4>
+<p>Many configuration formats contain secret values that should not live in checked-in YAML or leak into error snippets.
+The optional <code>properties</code> feature adds docker-compose-style <code>${NAME}</code> interpolation for that use case, with values supplied through <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/options/struct.Options.html"><code>Options</code></a>.
+It is also useful for generated values or values that change between releases or deployments.</p>
+<p>By default, interpolation is intentionally narrow:</p>
+<ul>
+<li>it only applies to <strong>plain scalars</strong>; quoted and block scalars stay literal,</li>
+<li>the supported forms are listed in the table below,</li>
+<li>the unbraced <code>$NAME</code> form is opt-in (see below) so a bare <code>$NAME</code> stays a literal by default,</li>
+<li><code>$${NAME}</code> escapes to a literal <code>${NAME}</code>,</li>
+<li>selected <code>default</code>/<code>replacement</code>/<code>error</code> text supports nested braced references, subject to the configured budget,</li>
+<li>if no property map is configured, every <code>${...}</code> form remains unchanged.</li>
+</ul>
+<div class="table"><table><thead><tr><th>Form</th><th><code>NAME</code> unset</th><th><code>NAME</code> set to empty</th><th><code>NAME</code> set to non-empty</th></tr></thead><tbody>
+<tr><td><code>${NAME}</code></td><td>error</td><td><code>""</code></td><td>the value</td></tr>
+<tr><td><code>${NAME-default}</code></td><td><code>default</code></td><td><code>""</code></td><td>the value</td></tr>
+<tr><td><code>${NAME:-default}</code></td><td><code>default</code></td><td><code>default</code></td><td>the value</td></tr>
+<tr><td><code>${NAME+replacement}</code></td><td><code>""</code></td><td><code>replacement</code></td><td><code>replacement</code></td></tr>
+<tr><td><code>${NAME:+replacement}</code></td><td><code>""</code></td><td><code>""</code></td><td><code>replacement</code></td></tr>
+<tr><td><code>${NAME?error}</code></td><td>error (with <code>error</code> as hint)</td><td><code>""</code></td><td>the value</td></tr>
+<tr><td><code>${NAME:?error}</code></td><td>error (with <code>error</code> as hint)</td><td>error (with <code>error</code> as hint)</td><td>the value</td></tr>
+</tbody></table>
+</div>
+<p><code>default</code>, <code>replacement</code>, and <code>error</code> are source text from the YAML and are not treated as secret.
+Selected operator text can contain nested braced references, for example
+<code>${PRIMARY:-${FALLBACK:-default}}</code>.
+The <code>error</code> hint may be empty (<code>${NAME?}</code> / <code>${NAME:?}</code>), matching docker-compose.
+If expanding an error hint would include a non-empty property-map value, the reported hint
+keeps its original source text instead. For example, <code>${MISSING:?configure ${SECRET}}</code>
+reports <code>configure ${SECRET}</code> without exposing the value of <code>SECRET</code>.</p>
+<p>Supply the property map with <code>Options::with_properties(...)</code>.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[cfg(feature = <span class="string">"properties"</span>)]
+#[derive(Debug, PartialEq, Eq, Deserialize)]
+</span><span class="kw">struct </span>Config {
+    database_url: String,
+    mode: String,
+}
+
+<span class="attr">#[cfg(feature = <span class="string">"properties"</span>)]
+</span><span class="kw">fn </span>property_map() -&gt; <span class="prelude-ty">Result</span>&lt;Config, serde_saphyr::Error&gt; {
+    <span class="kw">use </span>serde_saphyr::{options, from_str_with_options};
+    <span class="kw">use </span>std::collections::HashMap;
+    <span class="kw">let </span><span class="kw-2">mut </span>properties = HashMap::new();
+    properties.insert(
+        <span class="string">"DATABASE_URL"</span>.to_string(),
+        <span class="string">"postgres://db.example/app"</span>.to_string(),
+    );
+    properties.insert(<span class="string">"MODE"</span>.to_string(), <span class="string">"production"</span>.to_string());
+
+    <span class="kw">let </span>options = <span class="macro">options!</span> {
+        budget: <span class="macro">serde_saphyr::budget!</span> {
+            max_property_expansion_depth: <span class="number">16</span>,
+            max_total_property_interpolation_work: <span class="number">1_048_576</span>,
+        },
+    }
+    .with_properties(properties);
+
+    <span class="kw">let </span>yaml = <span class="string">r#"
+        database_url: ${DATABASE_URL}
+        mode: ${MODE}
+"#</span>;
+
+    <span class="kw">let </span>parsed: Config = from_str_with_options(yaml, options)<span class="question-mark">?</span>;
+    <span class="prelude-val">Ok</span>(parsed)
+}
+
+<span class="attr">#[cfg(feature = <span class="string">"properties"</span>)]
+</span><span class="kw">fn </span>main() {
+    <span class="kw">let </span>parsed = property_map().unwrap();
+    <span class="macro">assert_eq!</span>(
+        parsed,
+        Config {
+            database_url: <span class="string">"postgres://db.example/app"</span>.to_string(),
+            mode: <span class="string">"production"</span>.to_string(),
+        }
+    );
+}</code></pre></div>
+<p>Property expansion limits are configured through <code>Budget</code>. Exceeding either limit returns
+<code>Error::Budget</code> with a <code>BudgetBreach::PropertyExpansionDepth</code> or
+<code>BudgetBreach::PropertyInterpolationWork</code> value. Setting <code>Options::budget</code> to <code>None</code> disables
+these limits together with the rest of budget enforcement.</p>
+<p>Set <code>property_syntax: PropertySyntax::BracedOrBare</code> to also accept the unbraced <code>$NAME</code> shorthand.
+It uses the same Required semantics as <code>${NAME}</code>, including <code>"$$NAME"</code> being a literal <code>"$NAME"</code>.
+Name boundaries are greedy.
+<code>$NAMEfoo</code> looks up <code>NAMEfoo</code>, so write <code>${NAME}foo</code> instead when you need to concatenate.
+Unset names produce an error.
+Modifiers stay brace-only:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Debug, Deserialize, PartialEq)]
+</span><span class="kw">struct </span>Config {
+    db: String,
+}
+
+<span class="attr">#[cfg(feature = <span class="string">"properties"</span>)]
+</span><span class="kw">fn </span>main() -&gt; <span class="prelude-ty">Result</span>&lt;(), serde_saphyr::Error&gt; {
+    <span class="kw">use </span>serde_saphyr::{PropertySyntax, options, from_str_with_options};
+    <span class="kw">use </span>std::collections::HashMap;
+
+    <span class="kw">let </span><span class="kw-2">mut </span>properties = HashMap::from([
+        (<span class="string">"DATABASE_URL"</span>.to_string(), <span class="string">"postgres://db.example/app"</span>.to_string()),
+    ]);
+    <span class="kw">let </span>opts = <span class="macro">options!</span> { property_syntax: PropertySyntax::BracedOrBare }
+        .with_properties(properties);
+
+    <span class="kw">let </span>parsed: Config = from_str_with_options(<span class="string">"db: $DATABASE_URL\n"</span>, opts)<span class="question-mark">?</span>;
+    <span class="kw">let </span>expected = Config { db: <span class="string">"postgres://db.example/app"</span>.to_string() };
+    <span class="macro">assert_eq!</span>(expected, parsed);
+    <span class="prelude-val">Ok</span>(())
+}</code></pre></div>
+<p>In the <code>Braced</code> and <code>BracedOrBare</code> modes, a bare <code>${NAME}</code> with no value in the map (and no <code>-</code>/<code>:-</code> default), a <code>${NAME?msg}</code> / <code>${NAME:?msg}</code> that triggers its error condition, or a malformed <code>${...}</code> candidate (invalid name, unsupported modifier), fails deserialization with a dedicated error pointing at the YAML source location.
+Configuration mistakes fail closed rather than silently producing partial values.</p>
+<p>Select <code>PropertySyntax::DockerCompose</code> for <a href="https://docs.docker.com/reference/compose-file/interpolation/">Docker Compose interpolation semantics</a>:</p>
+<ul>
+<li>Both <code>$NAME</code> and <code>${NAME}</code> expand in plain, single-quoted, double-quoted, and block string values. Mapping keys and <code>!!binary</code> scalars are not interpolated.</li>
+<li>Unset direct references silently produce an empty string, not an error. The default, alternative, and required operators use the conditions in the table above.</li>
+<li>Selected default, replacement, and error text recursively expands both reference forms and <code>$$</code> escapes. Property-map values are not expanded again.</li>
+<li>Malformed or unclosed braced references fail. Each braced reference must fit on one line, and literal braces inside operator text follow Compose’s delimiter matching.</li>
+<li>Expanded strings remain strings when deserializing generic values, even when they contain <code>null</code>, <code>true</code>, or a number. Numeric and boolean targets can parse expansions from plain scalars. Quoted and block scalars, and scalars tagged with <code>!!str</code> or standalone <code>!</code>, are rejected for these targets.</li>
+</ul>
+<p>Select <code>PropertySyntax::DockerComposeWithNulls</code> for the same interpolation when an expansion should be able to produce YAML null, as configuration loaders that previously expanded environment variables in a <code>Value</code> tree often expect:</p>
+<ul>
+<li>A value consisting solely of <code>$NAME</code> or <code>${NAME}</code> is null when <code>NAME</code> is unset, so it deserializes into <code>None</code> for an <code>Option</code> field.</li>
+<li>A value whose expansion is exactly <code>null</code>, <code>Null</code>, <code>NULL</code>, or <code>~</code> is null.</li>
+<li>An explicitly empty property is still an empty string (<code>Some("")</code> for <code>Option&lt;String&gt;</code>), and so is an empty selected default such as <code>${A:-${B}}</code> with both unset. Surrounding text is kept: <code>prefix-$MISSING</code> is <code>prefix-</code>.</li>
+<li>These rules apply to the scalar’s text whatever its style, so <code>"$NAME"</code> is null as well, while a <code>|</code> block keeps its trailing newline and is not a sole reference. <code>!!str</code> and <code>!</code> keep the value a string, and scalars without an expansion resolve as usual.</li>
+<li>A value that becomes null behaves exactly like a literal <code>null</code>; numbers and booleans convert as in <code>DockerCompose</code>.</li>
+</ul>
+<p>When the property values are secrets, interpolation resolves the final value before Serde finishes deserializing the surrounding type, so a downstream custom deserializer or validation path could otherwise echo the resolved secret.
+<code>serde-saphyr</code> tracks interpolated values and redacts them back to their <code>${...}</code> form in later error messages.
+Treat the property map itself as sensitive - do not log or format it directly.</p>
+<p>If you write a loaded data structure with resolved properties, the resolved values will obviously appear in the output.
+If this is unwanted, do not write the structure that has been loaded with property resolver.</p>
+<h4 id="includes"><a class="doc-anchor" href="#includes">§</a>Includes</h4>
+<p>The need for including YAML (not part of the official specs) can be seen from the popularity of the command-line <a href="https://crates.io/crates/yaml-include">yaml-include</a> crate. That crate is very feature-complete. However, if the YAML parser and validator are separate from the pre-processor, they usually only report the line number and snippet in the processed document. For large documents with multiple and deep includes, this becomes challenging to interpret. YAML indentation and security requirements like path confinement or anchor isolation make “quick adding” of includes non-trivial.</p>
+<p><code>serde-saphyr</code> allows resolving <code>!include</code> tags via a custom resolver configured in <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/options/struct.Options.html"><code>Options</code></a>. When using a single <code>!include</code> directly as a value, it works naturally for replacing a scalar, sequence, or an entire mapping:</p>
+<div class="example-wrap"><pre class="language-yaml"><code># Replacing the entire mapping value
+my_mapping: !include my_mapping.yaml
+
+# Supplying a list/sequence value
+my_list: !include my_list.yaml</code></pre></div>
+<p>However, if you want to include a mapping and <strong>merge</strong> its keys into a parent mapping alongside other keys, you <strong>must</strong> use the merge key (<code>&lt;&lt;</code>). Attempting to list <code>!include</code> inside a mapping without a merge key is invalid YAML syntax:</p>
+<div class="example-wrap"><pre class="language-yaml"><code># INVALID: `!include` is treated as a key missing a value (`:`)
+a: 1
+!include my_mapping.yaml
+b: 2</code></pre></div>
+<p>Instead, use the merge key to correctly inject the included mapping:</p>
+<div class="example-wrap"><pre class="language-yaml"><code># VALID: merges the contents of my_mapping.yaml
+a: 1
+&lt;&lt;: !include my_mapping.yaml
+b: 2</code></pre></div>
+<p>The <code>include</code> feature resolves <code>!include</code> through the configured resolver. Without include
+support or a resolver, the tag follows the usual unsupported-tag policy.
+The <code>include_fs</code> feature provides <code>SafeFileResolver</code> for includes under a filesystem root.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+<span class="kw">use </span>serde_saphyr::{from_str_with_options, options};
+
+<span class="attr">#[derive(Debug, Deserialize)]
+</span><span class="kw">struct </span>Config {
+    selected_users: Vec&lt;User&gt;,
+}
+
+<span class="attr">#[derive(Debug, Deserialize)]
+</span><span class="kw">struct </span>User {
+    name: String,
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>yaml = <span class="string">"selected_users: !include#users value.yaml\n"</span>;
+    <span class="kw">let </span>options = <span class="macro">options!</span> {}
+        .with_filesystem_root(<span class="string">"examples"</span>)
+        .expect(<span class="string">"failed to create filesystem include resolver"</span>);
+
+    <span class="kw">let </span>config: Config = from_str_with_options(yaml, options)
+        .expect(<span class="string">"failed to parse filesystem include example"</span>);
+    <span class="macro">assert_eq!</span>(config.selected_users[<span class="number">0</span>].name, <span class="string">"Alice"</span>);
+}</code></pre></div>
+<p>You can alternatively use <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.SafeFileResolver.html"><code>SafeFileResolver</code></a> to configure more options, or provide your own <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/type.IncludeResolver.html"><code>IncludeResolver</code></a> callback that resolves a name into YAML text, which can be useful for custom storage backends or generated YAML without using the filesystem.</p>
+<p>Instead of including the whole document, you can also include only the value of a specific anchor defined in the included YAML document:</p>
+<div class="example-wrap"><pre class="language-yaml"><code>  !include my_mapping.yaml#anchor_name</code></pre></div>
+<p><code>SafeFileResolver</code> has a built-in capability for anchor extraction. For flexibility, custom <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/type.IncludeResolver.html"><code>IncludeResolver</code></a> implementations must do this on their own, splitting anchor from the reference and then returning <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/enum.InputSource.html#variant.AnchoredText"><code>InputSource::AnchoredText</code></a>.</p>
+<p>Unless otherwise stated, the anchor scope is restricted to the document where it is defined. Overriding a parent anchor value somewhere deep inside included content would be challenging to debug and could even become a security issue.</p>
+<p>Whole-document includes only support sources that contain a single YAML document. Fragment includes also require the included source to contain a single YAML document; multi-document sources are rejected instead of scanning across document boundaries. Recursive inclusion is not permitted (and the file, not the fragment, is the include’s identity).</p>
+<h3 id="validation-and-diagnostics"><a class="doc-anchor" href="#validation-and-diagnostics">§</a>Validation and diagnostics</h3><h4 id="snippets"><a class="doc-anchor" href="#snippets">§</a>Snippets</h4>
+<p>To make debugging easier, <strong>serde-saphyr</strong> renders snippets of the YAML that caused an error (similar to how many compilers report errors). These snippets include the line where the error occurred along with some surrounding context. Any terminal control sequences that might be present in the YAML are stripped out. If not desired, snippets can be removed for a specific error using <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/enum.Error.html#method.without_snippet"><code>without_snippet</code></a>, or disabled entirely via the <code>Options</code> configuration.</p>
+<h4 id="matching-error-variants"><a class="doc-anchor" href="#matching-error-variants">§</a>Matching error variants</h4>
+<p>Use <code>err.original_error()</code> to match the underlying error even when a snippet or
+an alias adds context. Display <code>err</code> itself to keep that context in the diagnostic.
+If you need to match <code>Error::AliasError</code>, use <code>err.without_snippet()</code> to remove
+just the outer snippet.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde_saphyr::{Error, from_str};
+<span class="kw">use </span>std::collections::BTreeMap;
+
+<span class="kw">let </span>err = from_str::&lt;BTreeMap&lt;String, u16&gt;&gt;(<span class="string">"port: 80\nport: 443\n"</span>).unwrap_err();
+<span class="macro">assert!</span>(<span class="macro">matches!</span>(err.original_error(), Error::DuplicateMappingKey { .. }));
+<span class="macro">eprintln!</span>(<span class="string">"{err}"</span>);</code></pre></div><h4 id="garde-and-validator-integration"><a class="doc-anchor" href="#garde-and-validator-integration">§</a>Garde and Validator integration</h4>
+<p>This crate optionally integrates with <a href="https://crates.io/crates/validator">validator</a> or <a href="https://crates.io/crates/garde"><code>garde</code></a> to run declarative validation. serde-saphyr error will print the snippet, providing location information. If the invalid value comes from the YAML anchor, serde-saphyr will also tell where this anchor has been defined.</p>
+<h5 id="garde"><a class="doc-anchor" href="#garde">§</a>Garde</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>garde::Validate;
+<span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Debug, Deserialize, Validate)]
+#[serde(rename_all = <span class="string">"camelCase"</span>)] </span><span class="comment">// Rust in snake_case, YAML in camelCase.
+</span><span class="kw">struct </span>AB {
+    <span class="comment">// Just defined here (we validate `second_string` only).
+    </span><span class="attr">#[garde(skip)]
+    </span>first_string: String,
+
+    <span class="attr">#[garde(length(min = <span class="number">2</span>))]
+    </span>second_string: String,
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>yaml = <span class="string">r#"
+        firstString: &amp;A "x"
+        secondString: *A
+   "#</span>;
+
+    <span class="kw">let </span>err = serde_saphyr::from_str_valid::&lt;AB&gt;(yaml)
+        .expect_err(<span class="string">"must fail validation"</span>);
+
+    <span class="comment">// Field in error message in camelCase (as in YAML).
+    </span><span class="macro">eprintln!</span>(<span class="string">"{err}"</span>);
+}</code></pre></div><h5 id="validator"><a class="doc-anchor" href="#validator">§</a>Validator</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+<span class="kw">use </span>validator::Validate;
+
+<span class="attr">#[derive(Debug, Deserialize, Validate)]
+#[serde(rename_all = <span class="string">"camelCase"</span>)] </span><span class="comment">// Rust in snake_case, YAML in camelCase.
+</span><span class="kw">struct </span>AB {
+    <span class="comment">// Just defined here (we validate `second_string` only).
+    </span><span class="attr">#[allow(dead_code)]
+    </span>first_string: String,
+
+    <span class="attr">#[validate(length(min = <span class="number">2</span>))]
+    </span>second_string: String,
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>yaml = <span class="string">r#"
+        firstString: &amp;A "x"
+        secondString: *A
+   "#</span>;
+
+    <span class="kw">let </span>err = serde_saphyr::from_str_validate::&lt;AB&gt;(yaml)
+        .expect_err(<span class="string">"must fail validation"</span>);
+
+    <span class="macro">eprintln!</span>(<span class="string">"{err}"</span>);
+}</code></pre></div>
+<p>serde-saphyr marks the anchor definition and alias use in the same excerpt.</p>
+<div class="example-wrap"><pre class="language-text"><code>error: line 3 column 23: invalid here, validation error: length (min=2, value=&quot;x&quot;) for `secondString`
+ --&gt; &lt;input&gt;:3:23
+  |
+1 |
+2 |         firstString: &amp;A &quot;x&quot;
+  |                         ^ defined here
+3 |         secondString: *A
+  |                       ^ the value is used here
+4 |
+  |</code></pre></div>
+<p>If you prefer to validate without validation crates, use the <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Spanned.html"><code>Spanned&lt;T&gt;</code></a> wrapper to retain YAML locations for manual checks. Location information can be lost when Serde buffers values, as described in the <a href="#unsupported-features">limitations</a> below.</p>
+<h4 id="custom-messages"><a class="doc-anchor" href="#custom-messages">§</a>Custom messages</h4>
+<p>The default error messages are <strong>developer-oriented</strong>. They may mention <code>serde-saphyr</code> APIs and
+options and include “action items” intended to help fix the problem.</p>
+<p>If error messages are shown to end users, switch to the built-in user-facing formatter or provide
+your own formatter (for example, to translate messages into another language).</p>
+<p>See:</p>
+<ul>
+<li><a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/trait.MessageFormatter.html"><code>MessageFormatter</code></a> — controls the main message text for each <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/enum.Error.html"><code>Error</code></a>.</li>
+<li><a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/trait.Localizer.html"><code>Localizer</code></a> — controls message pieces that are composed <em>outside</em> <code>MessageFormatter::format_message</code> (location suffixes, validation/snippet labels, etc.).</li>
+</ul>
+<h5 id="use-the-built-in-user-facing-formatter"><a class="doc-anchor" href="#use-the-built-in-user-facing-formatter">§</a>Use the built-in user-facing formatter</h5>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde_saphyr::UserMessageFormatter;
+
+<span class="macro">println!</span>(<span class="string">"\n[User Error]:\n{}"</span>, err.render_with_formatter(<span class="kw-2">&amp;</span>UserMessageFormatter));</code></pre></div>
+<p>To append a diagnostic to an existing <code>std::fmt::Write</code>, use
+<code>err.render_to(&amp;mut writer, render_options)</code>. It accepts the same <code>RenderOptions</code> as
+<code>render_with_options</code>, including the formatter, snippet mode, source name, and line offset.
+It avoids an intermediate string for the complete output.</p>
+<h5 id="use-a-custom-formatter-with-miette"><a class="doc-anchor" href="#use-a-custom-formatter-with-miette">§</a>Use a custom formatter with <code>miette</code></h5>
+<p>With the optional <code>miette</code> feature, you can convert a <code>serde-saphyr</code> error to a
+<code>miette::Report</code> and supply a custom formatter for the message text.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde_saphyr::{MessageFormatter, UserMessageFormatter};
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>yaml = <span class="string">"not_a_bool\n"</span>;
+    <span class="kw">let </span>opts = <span class="macro">serde_saphyr::options!</span> { with_snippet: <span class="bool-val">false </span>};
+    <span class="kw">let </span>err = serde_saphyr::from_str_with_options::&lt;bool&gt;(yaml, opts)
+        .expect_err(<span class="string">"bool parse error expected"</span>);
+
+    <span class="comment">// You can plug in `&amp;UserMessageFormatter` or your own `&amp;dyn MessageFormatter`.
+    </span><span class="kw">let </span>formatter: <span class="kw-2">&amp;</span><span class="kw">dyn </span>MessageFormatter = <span class="kw-2">&amp;</span>UserMessageFormatter;
+
+    <span class="kw">let </span>report = serde_saphyr::miette::to_miette_report_with_formatter(
+        <span class="kw-2">&amp;</span>err,
+        yaml,
+        <span class="string">"config.yaml"</span>,
+        formatter,
+    );
+
+    <span class="macro">eprintln!</span>(<span class="string">"{report:?}"</span>);
+}</code></pre></div>
+<p>For a complete custom formatter/localizer example, see <code>examples/pirate_formatter.rs</code>. For an
+end-to-end <code>miette</code> example, see <code>examples/miette.rs</code>.</p>
+<h4 id="figment"><a class="doc-anchor" href="#figment">§</a>Figment</h4>
+<p>Both <a href="https://crates.io/crates/figment">figment</a> and <a href="https://crates.io/crates/figment2">figment2</a> are supported as optional features (see <code>examples/figment_yaml</code>).</p>
+<h3 id="serialization-and-round-tripping"><a class="doc-anchor" href="#serialization-and-round-tripping">§</a>Serialization and round-tripping</h3><h4 id="serialization"><a class="doc-anchor" href="#serialization">§</a>Serialization</h4>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Serialize;
+
+<span class="attr">#[derive(Serialize)]
+</span><span class="kw">struct </span>User { name: String, active: bool }
+
+<span class="kw">let </span>yaml = serde_saphyr::to_string(<span class="kw-2">&amp;</span>User { name: <span class="string">"Ada"</span>.into(), active: <span class="bool-val">true </span>}).unwrap();
+<span class="macro">assert!</span>(yaml.contains(<span class="string">"name: Ada"</span>));</code></pre></div><h4 id="anchors-rcarcweak"><a class="doc-anchor" href="#anchors-rcarcweak">§</a>Anchors (Rc/Arc/Weak)</h4>
+<p>Serde-saphyr can conceptually connect YAML anchors with Rust shared references (Rc, Weak and Arc). You need to use wrappers to activate this feature:</p>
+<ul>
+<li><a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.RcAnchor.html"><code>RcAnchor&lt;T&gt;</code></a> and <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.ArcAnchor.html"><code>ArcAnchor&lt;T&gt;</code></a> emit anchors like <code>&amp;a1</code> on first occurrence and may emit aliases <code>*a1</code> later.</li>
+<li><a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.RcWeakAnchor.html"><code>RcWeakAnchor&lt;T&gt;</code></a> and <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.ArcWeakAnchor.html"><code>ArcWeakAnchor&lt;T&gt;</code></a> serialize a weak ref: if the strong pointer is gone, it becomes <code>null</code>.</li>
+</ul>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::{Deserialize, Serialize};
+<span class="kw">use </span>serde_saphyr::RcAnchor;
+<span class="kw">use </span>std::rc::Rc;
+
+<span class="attr">#[derive(Debug, Deserialize, Serialize)]
+</span><span class="kw">struct </span>Node {
+    name: String,
+}
+
+<span class="attr">#[derive(Debug, Deserialize, Serialize)]
+</span><span class="kw">struct </span>Document {
+    primary: RcAnchor&lt;Node&gt;,
+    alias: RcAnchor&lt;Node&gt;,
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>shared = Rc::new(Node {
+        name: <span class="string">"shared node"</span>.to_string(),
+    });
+    <span class="kw">let </span>document = Document {
+        primary: RcAnchor::from(shared.clone()),
+        alias: RcAnchor::from(shared),
+    };
+
+    <span class="kw">let </span>yaml = serde_saphyr::to_string(<span class="kw-2">&amp;</span>document).expect(<span class="string">"serialize anchors"</span>);
+    <span class="macro">assert!</span>(yaml.contains(<span class="string">"&amp;a1"</span>));
+    <span class="macro">assert!</span>(yaml.contains(<span class="string">"*a1"</span>));
+
+    <span class="kw">let </span>deserialized: Document =
+        serde_saphyr::from_str(<span class="kw-2">&amp;</span>yaml).expect(<span class="string">"deserialize anchors"</span>);
+    <span class="macro">assert!</span>(Rc::ptr_eq(
+        <span class="kw-2">&amp;</span>deserialized.primary.<span class="number">0</span>,
+        <span class="kw-2">&amp;</span>deserialized.alias.<span class="number">0</span>,
+    ));
+}</code></pre></div>
+<p>When anchors are highly repetitive and also large, packing them into references can make YAML more human-readable.</p>
+<p>To support round-tripping, the library can also deserialize into these anchor structures; this deserialization is identity-preserving. A field or structure that is defined once and subsequently referenced will exist as a single instance in memory, with all anchor fields pointing to it. This is crucial when the topology of references itself constitutes important information to be transferred.</p>
+<h4 id="recursive-yaml"><a class="doc-anchor" href="#recursive-yaml">§</a>Recursive YAML</h4>
+<p>While recursive YAML is unusual, it is not forbidden by the specification. Real-world examples and <a href="https://github.com/saphyr-rs/saphyr/issues/24">requests to implement it</a> exist.</p>
+<p>Serde-saphyr supports recursive structures, but Rust requires being very explicit about this. A structure that may hold recursive references to itself must be wrapped in a <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.RcRecursive.html"><code>RcRecursive&lt;T&gt;</code></a>, and any reference that points to it must be <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.RcRecursion.html"><code>RcRecursion&lt;T&gt;</code></a>. Arc varieties exist. See also <a href="examples/recursive_yaml.rs">examples/recursive_yaml.rs</a>.</p>
+<h4 id="controlling-serialization"><a class="doc-anchor" href="#controlling-serialization">§</a>Controlling serialization</h4>
+<ul>
+<li>Empty maps are serialized as {} and empty lists as [] by default.</li>
+<li>Strings containing newlines and very long strings are serialized as appropriate block scalars, except when they contain characters that require escaping (such as carriage returns).</li>
+<li>Indentation is configurable.</li>
+<li>The wrapper <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.SpaceAfter.html">SpaceAfter</a> adds an empty line after the wrapped value, useful for visually separating sections in the output YAML.</li>
+<li>It is possible to request that all strings be <strong>quoted</strong> — using single quotes when no escape sequences are present, and double quotes otherwise. This is very explicit and unambiguous, but such YAML may be less readable for humans. Line wrapping is disabled in this mode.</li>
+<li>YAML 1.1 booleans (<code>y</code>, <code>yes</code>, <code>on</code>, etc.) are normally quoted as both keys and values. If this is undesired (y is a coordinate), set <code>yaml_12</code> to true.</li>
+<li>Set <code>no_lang_directive</code> to omit the <code>%YAML 1.2</code> directive.</li>
+</ul>
+<p>These settings can be changed in <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/ser/options/struct.SerializerOptions.html">SerializerOptions</a>.</p>
+<h3 id="feature-gated-domain-extensions"><a class="doc-anchor" href="#feature-gated-domain-extensions">§</a>Feature-gated domain extensions</h3><h4 id="robotics"><a class="doc-anchor" href="#robotics">§</a>Robotics</h4>
+<p>The optional <code>robotics</code> feature supports YAML conventions used in <a href="https://www.ros.org/blog/why-ros/">ROS</a>.
+To enable conversions, turn on the Cargo feature and set <code>angle_conversions: true</code>
+in <a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/options/struct.Options.html"><code>Options</code></a>.</p>
+<p>With <code>angle_conversions: false</code> (the default), local tags <code>!time</code>, <code>!degrees</code>,
+and <code>!radians</code> behave like <code>!custom</code>, even when the <code>robotics</code> feature is enabled.
+For example, <code>!degrees 90</code> reads as the integer <code>90</code> in a generic value and as
+<code>"90"</code> in a <code>String</code>. Strict tag checking rejects these names. With both switches
+enabled, a generic value holds π/2 radians. Global forms such as <code>!!degrees</code>
+and <code>!&lt;tag:yaml.org,2002:degrees&gt;</code> always denote robotics conversions. When
+conversions are disabled, the error names the tag and the required option.
+It also names the <code>robotics</code> Cargo feature when the build lacks it.</p>
+<p>Requesting conversions without the <code>robotics</code> feature is a configuration error.
+The <code>options!</code> macro rejects a literal <code>angle_conversions: true</code> at compile time.
+For a runtime setting, deserialization returns <code>Error::InvalidOptions</code> before
+reading any YAML, even for an empty document. Reader iterators yield the error
+once on their first call to <code>next()</code>.</p>
+<p>With conversions enabled, the built-in Rust parser evaluates expressions such as
+<code>deg(180)</code>, <code>rad(pi/2)</code>, and <code>1 + 2*(3 - 4/5)</code>.</p>
+<div class="example-wrap"><pre class="language-yaml"><code>rad_tag: !radians 0.15 # value in radians, stays in radians
+deg_tag: !degrees 180 # value in degrees, converts to radians
+expr_complex: 1 + 2*(3 - 4/5) # simple expressions supported
+func_deg: deg(180) # value in degrees, converts to radians
+func_rad: rad(pi) # value in radians (stays in radians)
+hh_mm_secs: -0:30:30.5 # Time
+duration: !time 1:02:03 # duration in seconds: 3723.0
+longitude: !radians 8:32:53.2 # Nautical, ETH Zürich Main Building (8°32′53.2″ E)</code></pre></div>
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>serde::Deserialize;
+
+<span class="attr">#[derive(Debug, Deserialize)]
+</span><span class="kw">struct </span>RoboFloats {
+    func_deg: f64,
+    func_rad: f64,
+}
+
+<span class="kw">fn </span>main() {
+    <span class="kw">let </span>yaml = <span class="string">"func_deg: deg(180)\nfunc_rad: rad(pi)\n"</span>;
+    <span class="kw">let </span>options = <span class="macro">serde_saphyr::options!</span> {
+        angle_conversions: <span class="bool-val">true</span>,
+    };
+
+    <span class="kw">let </span>v: RoboFloats = serde_saphyr::from_str_with_options(yaml, options)
+        .expect(<span class="string">"parse robotics YAML"</span>);
+    <span class="macro">assert!</span>((v.func_deg - std::f64::consts::PI).abs() &lt; <span class="number">1e-12</span>);
+    <span class="macro">assert!</span>((v.func_rad - std::f64::consts::PI).abs() &lt; <span class="number">1e-12</span>);
+}</code></pre></div>
+<p>The <code>!time</code> tag denotes a duration in seconds, including <code>hh:mm[:ss]</code> notation.
+It is distinct from the standard YAML <code>!!timestamp</code> tag, which denotes a date or
+point in time and is not accepted as a floating-point value. Explicit robotics
+tags apply the same conversions in typed reads, untyped reads, skipped fields,
+and <code>#[serde(flatten)]</code> fields.</p>
+<p>Safety hardening measures with this feature enabled include limits on maximal expression depth, maximal number of digits, strict underscore placement, and fraction parsing limits to the precision-relevant digit.</p>
+<h3 id="limitations"><a class="doc-anchor" href="#limitations">§</a>Limitations</h3><h4 id="unsupported-features"><a class="doc-anchor" href="#unsupported-features">§</a>Unsupported features</h4>
+<ul>
+<li>Common Serde renames made to follow naming conventions (case changes, snake_case, kebab-case, r# stripping) are supported in snippets, as long as they do not introduce ambiguity. Arbitrary renames, flattening, aliases and other complex manipulations possible with serde are not. Parsing and validation will still work, but error messages for arbitrarily renamed fields will only show the Rust path.</li>
+<li><a href="https://docs.rs/serde-saphyr/latest/serde_saphyr/struct.Spanned.html"><code>Spanned&lt;T&gt;</code></a> deserializes successfully within variants of untagged or internally tagged enums, but Serde buffers the values without preserving YAML location of the possible error. Values passing through <code>#[serde(flatten)]</code> buffering can also lose their locations. Wrap the entire enum in <code>Spanned&lt;T&gt;</code> to retain the enum’s location, or use externally tagged enums (the default).</li>
+<li>Anchors are not fully compatible with <code>#[serde(flatten)]</code> directive (this is Serde limitation we can’t work around). Deserialization succeeds, but full strong-pointer identity may be lost for nested anchors inside flattened payloads.</li>
+<li>Borrowing works for any scalar whose parsed value exists <strong>verbatim</strong> in the input. This includes plain scalars and simple quoted strings without escape sequences (e.g., <code>"hello world"</code> can be borrowed, but <code>"hello\nworld"</code> cannot because <code>\n</code> is transformed to a newline). To allow both borrowed and owned strings, use a Cow&lt;’a, str&gt; field annotated with #[serde(borrow)]. It borrows when the deserializer can provide borrowed data and otherwise owns the string, for example when transformation is required. Borrowing is explicit because it ties the result’s lifetime to the input. Without this annotation, Serde’s default deserialization of Cow<str> produces Cow::Owned, even when the input could be borrowed.</li>
+<li>Reader-based entry points (<code>from_reader</code>) require <code>DeserializeOwned</code> and cannot return borrowed values.</li>
+<li><code>serde-saphyr</code> does not capture freestanding comments, not obviously attached to any node (separated by multiple empty lines, or at the end of the document). Use <a href="https://crates.io/crates/granit-parser"><code>granit-parser</code></a> directly to capture such comments (serde-saphyr re-exports it).</li>
+</ul>
+<h3 id="financial-support"><a class="doc-anchor" href="#financial-support">§</a>Financial Support</h3>
+<p>Let’s all donate strategically to <a href="https://github.com/sponsors/dtolnay">David Tolnay</a>. Without his
+<a href="https://crates.io/crates/serde">serde</a>, serde-saphyr would not make any sense. If all donations go to a single person,
+this is more likely to make a difference. We are not affiliated with him.</p>
+</div></details><h2 id="reexports" class="section-header">Re-exports<a href="#reexports" class="anchor">§</a></h2><dl class="item-table reexports"><dt id="reexport.CommentPosition"><code>pub use self::ser::options::<a class="enum" href="ser/options/enum.CommentPosition.html" title="enum serde_saphyr::ser::options::CommentPosition">CommentPosition</a>;</code></dt><dt id="reexport.SerializeError"><code>pub use self::ser::<a class="enum" href="ser/error/enum.Error.html" title="enum serde_saphyr::ser::error::Error">Error</a> as SerializeError;</code></dt><dt id="reexport.ser_error"><code>pub use self::ser::<a class="mod" href="ser/error/index.html" title="mod serde_saphyr::ser::error">error</a> as ser_error;</code></dt><dt id="reexport.SerializerOptions"><code>pub use self::ser::options::<a class="struct" href="ser/options/struct.SerializerOptions.html" title="struct serde_saphyr::ser::options::SerializerOptions">SerializerOptions</a>;</code></dt><dt id="reexport.Serializer"><code>pub use ser::<a class="struct" href="ser/struct.YamlSerializer.html" title="struct serde_saphyr::ser::YamlSerializer">YamlSerializer</a> as Serializer;</code></dt><dt id="reexport.granit_parser"><code>pub use <a class="mod" href="../granit_parser/index.html" title="mod granit_parser">granit_parser</a>;</code></dt></dl><h2 id="modules" class="section-header">Modules<a href="#modules" class="anchor">§</a></h2><dl class="item-table"><dt><a class="mod" href="budget/index.html" title="mod serde_saphyr::budget">budget</a></dt><dd>Streaming YAML budget checker using granit-parser.</dd><dt><a class="mod" href="localizer/index.html" title="mod serde_saphyr::localizer">localizer</a></dt><dd>Localization / wording customization.</dd><dt><a class="mod" href="options/index.html" title="mod serde_saphyr::options">options</a></dt><dt><a class="mod" href="ser/index.html" title="mod serde_saphyr::ser">ser</a></dt><dd>Single-pass YAML serializer with optional anchors for Rc/Arc/Weak,
+order preservation (uses the iterator order of your types), simple
+style controls (block strings &amp; flow containers), and special
+float handling for NaN/±Inf. No intermediate YAML DOM is built.</dd></dl><h2 id="macros" class="section-header">Macros<a href="#macros" class="anchor">§</a></h2><dl class="item-table"><dt><a class="macro" href="macro.alias_limits.html" title="macro serde_saphyr::alias_limits">alias_<wbr>limits</a></dt><dd>Construct <a href="options/struct.AliasLimits.html" title="struct serde_saphyr::options::AliasLimits"><code>crate::options::AliasLimits</code></a> from <code>Default</code> and a list of field assignments.</dd><dt><a class="macro" href="macro.budget.html" title="macro serde_saphyr::budget">budget</a></dt><dd>Construct <code>Some([``crate::Budget``])</code> from <code>Default</code> and a list of field assignments.</dd><dt><a class="macro" href="macro.options.html" title="macro serde_saphyr::options">options</a></dt><dd>Construct <a href="struct.Options.html" title="struct serde_saphyr::Options"><code>crate::Options</code></a> from <code>Default</code> and a list of field assignments.</dd><dt><a class="macro" href="macro.render_options.html" title="macro serde_saphyr::render_options">render_<wbr>options</a></dt><dd>Construct <a href="struct.RenderOptions.html" title="struct serde_saphyr::RenderOptions"><code>crate::RenderOptions</code></a> from defaults and a list of field assignments.</dd><dt><a class="macro" href="macro.ser_options.html" title="macro serde_saphyr::ser_options">ser_<wbr>options</a></dt><dd>Construct <a href="ser/options/struct.SerializerOptions.html" title="struct serde_saphyr::ser::options::SerializerOptions"><code>crate::SerializerOptions</code></a> from <code>Default</code> and a list of field assignments.</dd></dl><h2 id="structs" class="section-header">Structs<a href="#structs" class="anchor">§</a></h2><dl class="item-table"><dt><a class="struct" href="struct.ArcAnchor.html" title="struct serde_saphyr::ArcAnchor">ArcAnchor</a></dt><dd>A wrapper around <a href="https://doc.rust-lang.org/1.100.1/alloc/sync/struct.Arc.html" title="struct alloc::sync::Arc"><code>Arc&lt;T&gt;</code></a> that opts a field into <strong>anchor emission</strong> (e.g. serialization by reference).</dd><dt><a class="struct" href="struct.ArcRecursion.html" title="struct serde_saphyr::ArcRecursion">ArcRecursion</a></dt><dd>Thread-safe recursive reference to a parent <a href="struct.ArcRecursive.html" title="struct serde_saphyr::ArcRecursive"><code>ArcRecursive</code></a> anchor.
+It is more complex to use than <a href="struct.RcRecursive.html" title="struct serde_saphyr::RcRecursive"><code>RcRecursive</code></a> because you must lock it before accessing the value.
+See <a href="struct.ArcRecursive.html" title="struct serde_saphyr::ArcRecursive"><code>ArcRecursive</code></a> for code example.</dd><dt><a class="struct" href="struct.ArcRecursive.html" title="struct serde_saphyr::ArcRecursive">ArcRecursive</a></dt><dd>The parent (origin) anchor definition that may have recursive references to it.
+This type provides the value for the references and must be placed where the original value is defined.
+Fields that reference this value (possibly recursively) must be wrapped in <a href="struct.ArcRecursion.html" title="struct serde_saphyr::ArcRecursion"><code>ArcRecursion</code></a>.</dd><dt><a class="struct" href="struct.ArcWeakAnchor.html" title="struct serde_saphyr::ArcWeakAnchor">ArcWeak<wbr>Anchor</a></dt><dd>A wrapper around <a href="https://doc.rust-lang.org/1.100.1/alloc/sync/struct.Weak.html" title="struct alloc::sync::Weak"><code>std::sync::Weak&lt;T&gt;</code></a> that opts into <strong>anchor emission</strong>.</dd><dt><a class="struct" href="struct.Budget.html" title="struct serde_saphyr::Budget">Budget</a></dt><dd>Resource budgets for YAML parsing and deserialization.</dd><dt><a class="struct" href="struct.Commented.html" title="struct serde_saphyr::Commented">Commented</a></dt><dd>Attach an inline YAML comment to a value when serializing.</dd><dt><a class="struct" href="struct.CroppedRegion.html" title="struct serde_saphyr::CroppedRegion">Cropped<wbr>Region</a></dt><dd>Cropped YAML source window stored inside <a href="enum.Error.html#variant.WithSnippet" title="variant serde_saphyr::Error::WithSnippet"><code>Error::WithSnippet</code></a>.</dd><dt><a class="struct" href="struct.DefaultEnglishLocalizer.html" title="struct serde_saphyr::DefaultEnglishLocalizer">Default<wbr>English<wbr>Localizer</a></dt><dd>Default English localizer used by the crate.</dd><dt><a class="struct" href="struct.DefaultMessageFormatter.html" title="struct serde_saphyr::DefaultMessageFormatter">Default<wbr>Message<wbr>Formatter</a></dt><dd>Default developer-oriented message formatter.</dd><dt><a class="struct" href="struct.Deserializer.html" title="struct serde_saphyr::Deserializer">Deserializer</a></dt><dd>The streaming Serde deserializer.</dd><dt><a class="struct" href="struct.DoubleQuoted.html" title="struct serde_saphyr::DoubleQuoted">Double<wbr>Quoted</a></dt><dd>Force a string value to be emitted in double-quoted style.</dd><dt><a class="struct" href="struct.ExternalMessage.html" title="struct serde_saphyr::ExternalMessage">External<wbr>Message</a></dt><dd>A best-effort description of an external message.</dd><dt><a class="struct" href="struct.FlowMap.html" title="struct serde_saphyr::FlowMap">FlowMap</a></dt><dd>Force a mapping to be emitted in flow style: <code>{k1: v1, k2: v2}</code>.</dd><dt><a class="struct" href="struct.FlowSeq.html" title="struct serde_saphyr::FlowSeq">FlowSeq</a></dt><dd>Force a sequence to be emitted in flow style: <code>[a, b, c]</code>.</dd><dt><a class="struct" href="struct.FoldStr.html" title="struct serde_saphyr::FoldStr">FoldStr</a></dt><dd>Force a YAML folded block string using the <code>&gt;</code> style.</dd><dt><a class="struct" href="struct.FoldString.html" title="struct serde_saphyr::FoldString">Fold<wbr>String</a></dt><dd>Owned-string variant of <a href="struct.FoldStr.html" title="struct serde_saphyr::FoldStr"><code>FoldStr</code></a> that forces a YAML folded block string using the <code>&gt;</code> style.</dd><dt><a class="struct" href="struct.IncludeRequest.html" title="struct serde_saphyr::IncludeRequest">Include<wbr>Request</a></dt><dd>A request passed to the include resolver to resolve an include directive.</dd><dt><a class="struct" href="struct.LitStr.html" title="struct serde_saphyr::LitStr">LitStr</a></dt><dd>Force a YAML block literal string using the <code>|</code> style.</dd><dt><a class="struct" href="struct.LitString.html" title="struct serde_saphyr::LitString">LitString</a></dt><dd>Owned-string variant of <a href="struct.LitStr.html" title="struct serde_saphyr::LitStr"><code>LitStr</code></a> that forces a YAML block literal string using the <code>|</code> style.</dd><dt><a class="struct" href="struct.Location.html" title="struct serde_saphyr::Location">Location</a></dt><dd>Row/column location within the source YAML document (1-indexed, character-based).</dd><dt><a class="struct" href="struct.Locations.html" title="struct serde_saphyr::Locations">Locations</a></dt><dd>Pair of locations for values that may come indirectly from YAML anchors.</dd><dt><a class="struct" href="struct.NullableTilde.html" title="struct serde_saphyr::NullableTilde">Nullable<wbr>Tilde</a></dt><dd>Serialize <code>None</code> as YAML tilde (<code>~</code>) while otherwise behaving like <code>Option&lt;T&gt;</code>.</dd><dt><a class="struct" href="struct.Options.html" title="struct serde_saphyr::Options">Options</a></dt><dd>Parser configuration options.</dd><dt><a class="struct" href="struct.RcAnchor.html" title="struct serde_saphyr::RcAnchor">RcAnchor</a></dt><dd>A wrapper around <a href="https://doc.rust-lang.org/1.100.1/alloc/rc/struct.Rc.html" title="struct alloc::rc::Rc"><code>Rc&lt;T&gt;</code></a> that opts a field into <strong>anchor emission</strong> (e.g. serialization by reference).</dd><dt><a class="struct" href="struct.RcRecursion.html" title="struct serde_saphyr::RcRecursion">RcRecursion</a></dt><dd>The possibly recursive reference to the parent anchor that must be <a href="struct.RcRecursive.html" title="struct serde_saphyr::RcRecursive"><code>RcRecursive</code></a>.
+See <a href="struct.RcRecursive.html" title="struct serde_saphyr::RcRecursive"><code>RcRecursive</code></a> for code example.</dd><dt><a class="struct" href="struct.RcRecursive.html" title="struct serde_saphyr::RcRecursive">RcRecursive</a></dt><dd>The parent (origin) anchor definition that may have recursive references to it.
+This type provides the value for the references and must be placed where the original value is defined.
+Fields that reference this value (possibly recursively) must be wrapped in <a href="struct.RcRecursion.html" title="struct serde_saphyr::RcRecursion"><code>RcRecursion</code></a>.</dd><dt><a class="struct" href="struct.RcWeakAnchor.html" title="struct serde_saphyr::RcWeakAnchor">RcWeak<wbr>Anchor</a></dt><dd>A wrapper around <a href="https://doc.rust-lang.org/1.100.1/alloc/rc/struct.Weak.html" title="struct alloc::rc::Weak"><code>std::rc::Weak&lt;T&gt;</code></a> that opts into <strong>anchor emission</strong>.</dd><dt><a class="struct" href="struct.RenderOptions.html" title="struct serde_saphyr::RenderOptions">Render<wbr>Options</a></dt><dd>Options for deferred error rendering.
+Construct this via the <a href="macro.render_options.html" title="macro serde_saphyr::render_options"><code>render_options!</code></a> macro:</dd><dt><a class="struct" href="struct.ResolvedInclude.html" title="struct serde_saphyr::ResolvedInclude">Resolved<wbr>Include</a></dt><dd>A resolved include containing the source identity and the content.</dd><dt><a class="struct" href="struct.SingleQuoted.html" title="struct serde_saphyr::SingleQuoted">Single<wbr>Quoted</a></dt><dd>Force a string value to be emitted in a single-quoted style. This provides additional
+safety constraints, as serializer rejects control characters and other values that require
+double-quoted string escaping.</dd><dt><a class="struct" href="struct.SpaceAfter.html" title="struct serde_saphyr::SpaceAfter">Space<wbr>After</a></dt><dd>Add an empty line after the wrapped value when serializing.</dd><dt><a class="struct" href="struct.Span.html" title="struct serde_saphyr::Span">Span</a></dt><dd>A span within the source YAML document.</dd><dt><a class="struct" href="struct.Spanned.html" title="struct serde_saphyr::Spanned">Spanned</a></dt><dd>A value paired with source locations describing where it came from. Spanned locations
+are specified in character positions and, when possible, in byte offsets as well. Byte offsets
+are available for string sources but not reader sources.</dd><dt><a class="struct" href="struct.Tagged.html" title="struct serde_saphyr::Tagged">Tagged</a></dt><dd>Capture and emit the resolved YAML tag attached to a value.</dd><dt><a class="struct" href="struct.UserMessageFormatter.html" title="struct serde_saphyr::UserMessageFormatter">User<wbr>Message<wbr>Formatter</a></dt><dd>User-facing message formatter.</dd></dl><h2 id="enums" class="section-header">Enums<a href="#enums" class="anchor">§</a></h2><dl class="item-table"><dt><a class="enum" href="enum.DeserializeError.html" title="enum serde_saphyr::DeserializeError">Deserialize<wbr>Error</a></dt><dd>Error type compatible with <code>serde::de::Error</code>.</dd><dt><a class="enum" href="enum.DuplicateKeyPolicy.html" title="enum serde_saphyr::DuplicateKeyPolicy">Duplicate<wbr>KeyPolicy</a></dt><dd>Duplicate key handling policy for mappings.</dd><dt><a class="enum" href="enum.Error.html" title="enum serde_saphyr::Error">Error</a></dt><dd>Error type compatible with <code>serde::de::Error</code>.</dd><dt><a class="enum" href="enum.ExternalMessageSource.html" title="enum serde_saphyr::ExternalMessageSource">External<wbr>Message<wbr>Source</a></dt><dd>Where an “external” message comes from.</dd><dt><a class="enum" href="enum.IncludeResolveError.html" title="enum serde_saphyr::IncludeResolveError">Include<wbr>Resolve<wbr>Error</a></dt><dd>Error type returned by user-provided include resolvers.</dd><dt><a class="enum" href="enum.InputSource.html" title="enum serde_saphyr::InputSource">Input<wbr>Source</a></dt><dd>Owned input that can be fed into the YAML parser.</dd><dt><a class="enum" href="enum.MergeKeyPolicy.html" title="enum serde_saphyr::MergeKeyPolicy">Merge<wbr>KeyPolicy</a></dt><dd>Merge key handling policy for YAML mappings.</dd><dt><a class="enum" href="enum.NonFiniteFloatPolicy.html" title="enum serde_saphyr::NonFiniteFloatPolicy">NonFinite<wbr>Float<wbr>Policy</a></dt><dd>Handling of non-finite floats and floating-point underflow during deserialization.</dd><dt><a class="enum" href="enum.RequireIndent.html" title="enum serde_saphyr::RequireIndent">Require<wbr>Indent</a></dt><dd>Requirements for indentation validation during YAML deserialization.</dd><dt><a class="enum" href="enum.ResolveProblem.html" title="enum serde_saphyr::ResolveProblem">Resolve<wbr>Problem</a></dt><dd>Specific problems encountered during file include resolution.</dd><dt><a class="enum" href="enum.SnippetMode.html" title="enum serde_saphyr::SnippetMode">Snippet<wbr>Mode</a></dt><dd>Controls whether snippet output is included when available.</dd><dt><a class="enum" href="enum.TransformReason.html" title="enum serde_saphyr::TransformReason">Transform<wbr>Reason</a></dt><dd>The reason why a string value was transformed during parsing and cannot be borrowed.</dd></dl><h2 id="statics" class="section-header">Statics<a href="#statics" class="anchor">§</a></h2><dl class="item-table"><dt><a class="static" href="static.DEFAULT_ENGLISH_LOCALIZER.html" title="static serde_saphyr::DEFAULT_ENGLISH_LOCALIZER">DEFAULT_<wbr>ENGLISH_<wbr>LOCALIZER</a></dt><dd>A single shared instance of the default English localizer.</dd></dl><h2 id="traits" class="section-header">Traits<a href="#traits" class="anchor">§</a></h2><dl class="item-table"><dt><a class="trait" href="trait.Localizer.html" title="trait serde_saphyr::Localizer">Localizer</a></dt><dd>All crate-authored wording customization points.</dd><dt><a class="trait" href="trait.MessageFormatter.html" title="trait serde_saphyr::MessageFormatter">Message<wbr>Formatter</a></dt><dd>Formats error <em>messages</em> (not including locations/snippets).</dd></dl><h2 id="functions" class="section-header">Functions<a href="#functions" class="anchor">§</a></h2><dl class="item-table"><dt><a class="fn" href="fn.from_bytes_multiple.html" title="fn serde_saphyr::from_bytes_multiple">from_<wbr>bytes_<wbr>multiple</a></dt><dd>Deserialize multiple YAML documents from a UTF-8 byte slice into a collection, supporting borrowed values.
+Empty, untagged null-like, and <code>!!null</code> documents with a null spelling are skipped, as with
+<a href="fn.from_str_multiple.html" title="fn serde_saphyr::from_str_multiple"><code>from_str_multiple</code></a>. Application-tagged roots are deserialized, even with null payloads.</dd><dt><a class="fn" href="fn.from_bytes_multiple_with_options.html" title="fn serde_saphyr::from_bytes_multiple_with_options">from_<wbr>bytes_<wbr>multiple_<wbr>with_<wbr>options</a></dt><dd>Deserialize multiple YAML documents from UTF-8 bytes into a collection with configurable <a href="struct.Options.html" title="struct serde_saphyr::Options"><code>Options</code></a>,
+supporting borrowed values.
+Null documents are skipped as described in <a href="fn.from_str_multiple_with_options.html" title="fn serde_saphyr::from_str_multiple_with_options"><code>from_str_multiple_with_options</code></a>.
+Application-tagged roots are deserialized, even with null payloads.</dd><dt><a class="fn" href="fn.from_multiple.html" title="fn serde_saphyr::from_multiple">from_<wbr>multiple</a></dt><dd>Deserialize multiple YAML documents from a single string into a vector of <code>T</code>.
+Completely empty documents, untagged plain null-like documents, and <code>!!null</code> documents
+with a null spelling are skipped. Application-tagged roots are deserialized, even with
+null payloads.</dd><dt><a class="fn" href="fn.from_multiple_with_options.html" title="fn serde_saphyr::from_multiple_with_options">from_<wbr>multiple_<wbr>with_<wbr>options</a></dt><dd>Deserialize multiple YAML documents into a vector with configurable <a href="struct.Options.html" title="struct serde_saphyr::Options"><code>Options</code></a>.</dd><dt><a class="fn" href="fn.from_reader.html" title="fn serde_saphyr::from_reader">from_<wbr>reader</a></dt><dd>Deserialize a single YAML document from any <code>std::io::Read</code>.</dd><dt><a class="fn" href="fn.from_reader_with_options.html" title="fn serde_saphyr::from_reader_with_options">from_<wbr>reader_<wbr>with_<wbr>options</a></dt><dd>Deserialize a single YAML document from any <code>std::io::Read</code> with configurable <code>Options</code>.</dd><dt><a class="fn" href="fn.from_slice.html" title="fn serde_saphyr::from_slice">from_<wbr>slice</a></dt><dd>Deserialize a single YAML document from a UTF-8 byte slice.</dd><dt><a class="fn" href="fn.from_slice_multiple.html" title="fn serde_saphyr::from_slice_multiple">from_<wbr>slice_<wbr>multiple</a></dt><dd>Deserialize multiple YAML documents from a UTF-8 byte slice into a vector of <code>T</code>.
+Empty, untagged null-like, and <code>!!null</code> documents with a null spelling are skipped, as with
+<a href="fn.from_multiple.html" title="fn serde_saphyr::from_multiple"><code>from_multiple</code></a>. Application-tagged roots are deserialized, even with null payloads.</dd><dt><a class="fn" href="fn.from_slice_multiple_with_options.html" title="fn serde_saphyr::from_slice_multiple_with_options">from_<wbr>slice_<wbr>multiple_<wbr>with_<wbr>options</a></dt><dd>Deserialize multiple YAML documents from a UTF-8 byte slice into a vector with configurable <a href="struct.Options.html" title="struct serde_saphyr::Options"><code>Options</code></a>.</dd><dt><a class="fn" href="fn.from_slice_with_options.html" title="fn serde_saphyr::from_slice_with_options">from_<wbr>slice_<wbr>with_<wbr>options</a></dt><dd>Deserialize a single YAML document from a UTF-8 byte slice with configurable <a href="struct.Options.html" title="struct serde_saphyr::Options"><code>Options</code></a>.</dd><dt><a class="fn" href="fn.from_str.html" title="fn serde_saphyr::from_str">from_<wbr>str</a></dt><dd>Deserialize any <code>T: serde::de::Deserialize&lt;'de&gt;</code> directly from a YAML string.</dd><dt><a class="fn" href="fn.from_str_multiple.html" title="fn serde_saphyr::from_str_multiple">from_<wbr>str_<wbr>multiple</a></dt><dd>Deserialize multiple YAML documents from a string into a collection, supporting borrowed values.
+Empty, untagged null-like, and <code>!!null</code> documents with a null spelling are skipped, as with
+<a href="fn.from_multiple.html" title="fn serde_saphyr::from_multiple"><code>from_multiple</code></a>. Application-tagged roots are deserialized, even with null payloads.</dd><dt><a class="fn" href="fn.from_str_multiple_with_options.html" title="fn serde_saphyr::from_str_multiple_with_options">from_<wbr>str_<wbr>multiple_<wbr>with_<wbr>options</a></dt><dd>Deserialize multiple YAML documents into a collection with configurable <a href="struct.Options.html" title="struct serde_saphyr::Options"><code>Options</code></a>, supporting borrowed values.
+Null documents are skipped as described in <a href="fn.from_multiple_with_options.html" title="fn serde_saphyr::from_multiple_with_options"><code>from_multiple_with_options</code></a>.
+Application-tagged roots are deserialized, even with null payloads.</dd><dt><a class="fn" href="fn.from_str_with_options.html" title="fn serde_saphyr::from_str_with_options">from_<wbr>str_<wbr>with_<wbr>options</a></dt><dd>Deserialize a single YAML document with configurable <a href="struct.Options.html" title="struct serde_saphyr::Options"><code>Options</code></a>.</dd><dt><a class="fn" href="fn.read.html" title="fn serde_saphyr::read">read</a></dt><dd>Create an iterator over YAML documents from any <code>std::io::Read</code> using default options.</dd><dt><a class="fn" href="fn.read_with_options.html" title="fn serde_saphyr::read_with_options">read_<wbr>with_<wbr>options</a></dt><dd>Create an iterator over YAML documents from any <code>std::io::Read</code>, with configurable options.</dd><dt><a class="fn" href="fn.to_fmt_writer.html" title="fn serde_saphyr::to_fmt_writer">to_<wbr>fmt_<wbr>writer</a></dt><dd>Serialize a value as YAML into any <a href="https://doc.rust-lang.org/1.100.1/core/fmt/trait.Write.html" title="trait core::fmt::Write"><code>std::fmt::Write</code></a> target.</dd><dt><a class="fn" href="fn.to_fmt_writer_with_options.html" title="fn serde_saphyr::to_fmt_writer_with_options">to_<wbr>fmt_<wbr>writer_<wbr>with_<wbr>options</a></dt><dd>Serialize a value as YAML into any <a href="https://doc.rust-lang.org/1.100.1/core/fmt/trait.Write.html" title="trait core::fmt::Write"><code>std::fmt::Write</code></a> target, with options.
+Options are consumed to leave room for non-<code>Copy</code> settings.</dd><dt><a class="fn" href="fn.to_io_writer.html" title="fn serde_saphyr::to_io_writer">to_<wbr>io_<wbr>writer</a></dt><dd>Serialize a value as YAML into any <a href="https://doc.rust-lang.org/1.100.1/core/io/write/trait.Write.html" title="trait core::io::write::Write"><code>std::io::Write</code></a> target.</dd><dt><a class="fn" href="fn.to_io_writer_with_options.html" title="fn serde_saphyr::to_io_writer_with_options">to_<wbr>io_<wbr>writer_<wbr>with_<wbr>options</a></dt><dd>Serialize a value as YAML into any <a href="https://doc.rust-lang.org/1.100.1/core/io/write/trait.Write.html" title="trait core::io::write::Write"><code>std::io::Write</code></a> target, with options.
+Options are consumed to leave room for non-<code>Copy</code> settings.</dd><dt><a class="fn" href="fn.to_string.html" title="fn serde_saphyr::to_string">to_<wbr>string</a></dt><dd>Serialize a value to a YAML <code>String</code>.</dd><dt><a class="fn" href="fn.to_string_multiple.html" title="fn serde_saphyr::to_string_multiple">to_<wbr>string_<wbr>multiple</a></dt><dd>Serialize multiple documents into a YAML string.</dd><dt><a class="fn" href="fn.to_string_multiple_with_options.html" title="fn serde_saphyr::to_string_multiple_with_options">to_<wbr>string_<wbr>multiple_<wbr>with_<wbr>options</a></dt><dd>Serialize multiple documents into a YAML string with configurable <code>Options</code>.</dd><dt><a class="fn" href="fn.to_string_with_options.html" title="fn serde_saphyr::to_string_with_options">to_<wbr>string_<wbr>with_<wbr>options</a></dt><dd>Serialize a value to a YAML <code>String</code>, with <a href="ser/options/struct.SerializerOptions.html" title="struct serde_saphyr::ser::options::SerializerOptions"><code>SerializerOptions</code></a>.</dd><dt><a class="fn" href="fn.with_deserializer_from_reader.html" title="fn serde_saphyr::with_deserializer_from_reader">with_<wbr>deserializer_<wbr>from_<wbr>reader</a></dt><dd>Create a streaming <a href="struct.Deserializer.html" title="struct serde_saphyr::Deserializer"><code>crate::Deserializer</code></a> for any <a href="https://doc.rust-lang.org/1.100.1/alloc/io/read/trait.Read.html" title="trait alloc::io::read::Read"><code>std::io::Read</code></a> and run a closure against it.</dd><dt><a class="fn" href="fn.with_deserializer_from_reader_with_options.html" title="fn serde_saphyr::with_deserializer_from_reader_with_options">with_<wbr>deserializer_<wbr>from_<wbr>reader_<wbr>with_<wbr>options</a></dt><dd>Create a streaming <a href="struct.Deserializer.html" title="struct serde_saphyr::Deserializer"><code>crate::Deserializer</code></a> for any <a href="https://doc.rust-lang.org/1.100.1/alloc/io/read/trait.Read.html" title="trait alloc::io::read::Read"><code>std::io::Read</code></a> with configurable <a href="struct.Options.html" title="struct serde_saphyr::Options"><code>Options</code></a>
+and run a closure against it.</dd><dt><a class="fn" href="fn.with_deserializer_from_slice.html" title="fn serde_saphyr::with_deserializer_from_slice">with_<wbr>deserializer_<wbr>from_<wbr>slice</a></dt><dd>Create a streaming <a href="struct.Deserializer.html" title="struct serde_saphyr::Deserializer"><code>crate::Deserializer</code></a> for a UTF-8 byte slice and run a closure against it.</dd><dt><a class="fn" href="fn.with_deserializer_from_slice_with_options.html" title="fn serde_saphyr::with_deserializer_from_slice_with_options">with_<wbr>deserializer_<wbr>from_<wbr>slice_<wbr>with_<wbr>options</a></dt><dd>Create a streaming <a href="struct.Deserializer.html" title="struct serde_saphyr::Deserializer"><code>crate::Deserializer</code></a> for a UTF-8 byte slice with configurable <a href="struct.Options.html" title="struct serde_saphyr::Options"><code>Options</code></a>
+and run a closure against it.</dd><dt><a class="fn" href="fn.with_deserializer_from_str.html" title="fn serde_saphyr::with_deserializer_from_str">with_<wbr>deserializer_<wbr>from_<wbr>str</a></dt><dd>Convenience wrapper around <a href="fn.with_deserializer_from_str_with_options.html" title="fn serde_saphyr::with_deserializer_from_str_with_options"><code>with_deserializer_from_str_with_options</code></a> using
+<a href="struct.Options.html#method.default" title="associated function serde_saphyr::Options::default"><code>Options::default</code></a>.</dd><dt><a class="fn" href="fn.with_deserializer_from_str_with_options.html" title="fn serde_saphyr::with_deserializer_from_str_with_options">with_<wbr>deserializer_<wbr>from_<wbr>str_<wbr>with_<wbr>options</a></dt><dd>Create a streaming <a href="struct.Deserializer.html" title="struct serde_saphyr::Deserializer"><code>crate::Deserializer</code></a> for a YAML string and run a closure against it.</dd></dl><h2 id="types" class="section-header">Type Aliases<a href="#types" class="anchor">§</a></h2><dl class="item-table"><dt><a class="type" href="type.DeveloperMessageFormatter.html" title="type serde_saphyr::DeveloperMessageFormatter">Developer<wbr>Message<wbr>Formatter</a></dt><dd>Alias for the default developer-oriented formatter.</dd><dt><a class="type" href="type.IncludeResolver.html" title="type serde_saphyr::IncludeResolver">Include<wbr>Resolver</a></dt><dd>Callback used to resolve <code>!include</code> directives during parsing.</dd></dl><script type="text/json" id="notable-traits-data">{"IntoIter<T>":"<h3>Notable traits for <code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.100.1/core/result/struct.IntoIter.html\" title=\"struct core::result::IntoIter\">IntoIter</a>&lt;T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.1/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.100.1/core/result/struct.IntoIter.html\" title=\"struct core::result::IntoIter\">IntoIter</a>&lt;T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.100.1/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = T;</div>","Iter<'_, T>":"<h3>Notable traits for <code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.100.1/core/result/struct.Iter.html\" title=\"struct core::result::Iter\">Iter</a>&lt;'a, T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;'a, T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.1/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.100.1/core/result/struct.Iter.html\" title=\"struct core::result::Iter\">Iter</a>&lt;'a, T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.100.1/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = <a class=\"primitive\" href=\"https://doc.rust-lang.org/1.100.1/std/primitive.reference.html\">&amp;'a T</a>;</div>","IterMut<'_, T>":"<h3>Notable traits for <code><a class=\"struct\" href=\"https://doc.rust-lang.org/1.100.1/core/result/struct.IterMut.html\" title=\"struct core::result::IterMut\">IterMut</a>&lt;'a, T&gt;</code></h3><pre><code><div class=\"where\">impl&lt;'a, T&gt; <a class=\"trait\" href=\"https://doc.rust-lang.org/1.100.1/core/iter/traits/iterator/trait.Iterator.html\" title=\"trait core::iter::traits::iterator::Iterator\">Iterator</a> for <a class=\"struct\" href=\"https://doc.rust-lang.org/1.100.1/core/result/struct.IterMut.html\" title=\"struct core::result::IterMut\">IterMut</a>&lt;'a, T&gt;</div><div class=\"where\">    type <a href=\"https://doc.rust-lang.org/1.100.1/core/iter/traits/iterator/trait.Iterator.html#associatedtype.Item\" class=\"associatedtype\">Item</a> = <a class=\"primitive\" href=\"https://doc.rust-lang.org/1.100.1/std/primitive.reference.html\">&amp;'a mut T</a>;</div>"}</script></section></div></main></body></html>

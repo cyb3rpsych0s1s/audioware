@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><meta name="generator" content="rustdoc"><meta name="description" content="Implements one or more COM interfaces for a struct or enum."><title>implement in windows_core - Rust</title><script>if(window.location.protocol!=="file:")document.head.insertAdjacentHTML("beforeend","SourceSerif4-Regular-6b053e98.ttf.woff2,FiraSans-Italic-81dc35de.woff2,FiraSans-Regular-0fe48ade.woff2,FiraSans-MediumItalic-ccf7e434.woff2,FiraSans-Medium-e1aa3f0a.woff2,SourceCodePro-Regular-8badfe75.ttf.woff2,SourceCodePro-Semibold-aa29a496.ttf.woff2".split(",").map(f=>`<link rel="preload" as="font" type="font/woff2"href="../static.files/${f}">`).join(""))</script><link rel="stylesheet" href="../static.files/normalize-9960930a.css"><link rel="stylesheet" href="../static.files/rustdoc-203241e4.css"><meta name="rustdoc-vars" data-root-path="../" data-static-root-path="../static.files/" data-current-crate="windows_core" data-themes="" data-resource-suffix="" data-rustdoc-version="1.100.1 (20ddd0171 2026-11-25)" data-channel="1.100.1" data-search-js="search-b167f383.js" data-stringdex-js="stringdex-b5109af9.js" data-settings-js="settings-170eb4bf.js" ><script src="../static.files/storage-41dd4d93.js"></script><script defer src="sidebar-items.js"></script><script defer src="../static.files/main-1814ead3.js"></script><noscript><link rel="stylesheet" href="../static.files/noscript-9f56287d.css"></noscript><link rel="alternate icon" type="image/png" href="../static.files/favicon-32x32-eab170b8.png"><link rel="icon" type="image/svg+xml" href="../static.files/favicon-044be391.svg"></head><body class="rustdoc attr"><a class="skip-main-content" href="#main-content">Skip to main content</a><!--[if lte IE 11]><div class="warning">This old browser is unsupported and will most likely display funky things.</div><![endif]--><rustdoc-topbar><h2><a href="#">implement</a></h2></rustdoc-topbar><nav class="sidebar"><div class="sidebar-crate"><h2><a href="../windows_core/index.html">windows_<wbr>core</a><span class="version">0.101.0</span></h2></div><div class="sidebar-elems"><div id="rustdoc-modnav"></div></div></nav><div class="sidebar-resizer" title="Drag to resize sidebar"></div><main><div class="width-limiter"><section id="main-content" class="content" tabindex="-1"><div class="main-heading"><div class="rustdoc-breadcrumbs"><a href="index.html">windows_core</a></div><h1>Attribute Macro <span class="attr">implement</span>&nbsp;<button id="copy-path" title="Copy item path to clipboard">Copy item path</button></h1><rustdoc-toolbar></rustdoc-toolbar><span class="sub-heading"></span></div><pre class="rust item-decl"><code>#[implement]</code></pre><details class="toggle top-doc" open><summary class="hideme"><span>Expand description</span></summary><div class="docblock"><p>Implements one or more COM interfaces for a struct or enum.</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>windows_core::<span class="kw-2">*</span>;
+
+<span class="attr">#[interface(<span class="string">"094d70d6-5202-44b8-abb8-43860da5aca2"</span>)]
+</span><span class="kw">unsafe trait </span>IValue: IUnknown {
+    <span class="kw">fn </span>GetValue(<span class="kw-2">&amp;</span><span class="self">self</span>, value: <span class="kw-2">*mut </span>i32) -&gt; HRESULT;
+}
+
+<span class="attr">#[implement(IValue)]
+</span><span class="kw">struct </span>Value(i32);
+
+<span class="kw">impl </span>IValue_Impl <span class="kw">for </span>Value_Impl {
+    <span class="kw">unsafe fn </span>GetValue(<span class="kw-2">&amp;</span><span class="self">self</span>, value: <span class="kw-2">*mut </span>i32) -&gt; HRESULT {
+        <span class="kw">unsafe </span>{ <span class="kw-2">*</span>value = <span class="self">self</span>.<span class="number">0 </span>};
+        HRESULT(<span class="number">0</span>)
+    }
+}
+
+<span class="kw">let _</span>: IValue = Value(<span class="number">123</span>).into();</code></pre></div>
+<p>Implementations must be <code>'static + Send + Sync</code>: interfaces can outlive their creator, COM
+calls may overlap, and another thread may release the final reference. <code>Agile = false</code> does
+not enforce thread affinity in the MTA.</p>
+<p>A <code>Send</code> field that is not <code>Sync</code> cannot be published, even with agility disabled:</p>
+
+<div class="example-wrap compile_fail"><a href="#" class="tooltip" title="This example deliberately fails to compile">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::cell::Cell;
+<span class="kw">use </span>windows_core::<span class="kw-2">*</span>;
+
+<span class="attr">#[interface(<span class="string">"094d70d6-5202-44b8-abb8-43860da5aca2"</span>)]
+</span><span class="kw">unsafe trait </span>IValue: IUnknown {}
+
+<span class="attr">#[implement(IValue, Agile = <span class="bool-val">false</span>)]
+</span><span class="kw">struct </span>Value(Cell&lt;u32&gt;);
+
+<span class="kw">impl </span>IValue_Impl <span class="kw">for </span>Value_Impl {}
+
+<span class="kw">let _</span>: IValue = Value(Cell::new(<span class="number">0</span>)).into();</code></pre></div>
+<p>A <code>Sync</code> field that is not <code>Send</code> is also rejected, including for static storage:</p>
+
+<div class="example-wrap compile_fail"><a href="#" class="tooltip" title="This example deliberately fails to compile">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">use </span>std::sync::MutexGuard;
+<span class="kw">use </span>windows_core::<span class="kw-2">*</span>;
+
+<span class="attr">#[interface(<span class="string">"094d70d6-5202-44b8-abb8-43860da5aca2"</span>)]
+</span><span class="kw">unsafe trait </span>IValue: IUnknown {}
+
+<span class="attr">#[implement(IValue)]
+</span><span class="kw">struct </span>Value(<span class="prelude-ty">Option</span>&lt;MutexGuard&lt;<span class="lifetime">'static</span>, ()&gt;&gt;);
+
+<span class="kw">impl </span>IValue_Impl <span class="kw">for </span>Value_Impl {}
+
+<span class="kw">let _ </span>= Value(<span class="prelude-val">None</span>).into_static();</code></pre></div>
+<p>Interfaces can outlive their creator, so implementations cannot borrow stack data:</p>
+
+<div class="example-wrap compile_fail"><a href="#" class="tooltip" title="This example deliberately fails to compile">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">use </span>windows_core::<span class="kw-2">*</span>;
+<span class="attr">#[interface(<span class="string">"094d70d6-5202-44b8-abb8-43860da5aca2"</span>)]
+</span><span class="kw">unsafe trait </span>IValue: IUnknown {}
+<span class="attr">#[implement(IValue, Agile = <span class="bool-val">false</span>)]
+</span><span class="kw">struct </span>Value&lt;<span class="lifetime">'a</span>&gt;(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>u32);
+<span class="kw">impl </span>IValue_Impl <span class="kw">for </span>Value_Impl&lt;<span class="lifetime">'_</span>&gt; {}
+<span class="kw">fn </span>escape() -&gt; IValue {
+    <span class="kw">let </span>value = <span class="number">123</span>;
+    Value(<span class="kw-2">&amp;</span>value).into()
+}</code></pre></div>
+<p>Constructing a <code>ComObject</code> does not permit borrowed implementation state either:</p>
+
+<div class="example-wrap compile_fail"><a href="#" class="tooltip" title="This example deliberately fails to compile">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">use </span>windows_core::<span class="kw-2">*</span>;
+<span class="attr">#[implement(Agile = <span class="bool-val">false</span>)]
+</span><span class="kw">struct </span>Value&lt;<span class="lifetime">'a</span>&gt;(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>u32);
+<span class="kw">fn </span>escape() -&gt; IUnknown {
+    <span class="kw">let </span>value = <span class="number">123</span>;
+    ComObject::new(Value(<span class="kw-2">&amp;</span>value)).into_interface()
+}</code></pre></div>
+<p>Requesting only a borrowed interface view still requires <code>'static</code> implementation state:</p>
+
+<div class="example-wrap compile_fail"><a href="#" class="tooltip" title="This example deliberately fails to compile">ⓘ</a><pre class="rust rust-example-rendered"><code><span class="kw">use </span>windows_core::<span class="kw-2">*</span>;
+<span class="attr">#[implement(Agile = <span class="bool-val">false</span>)]
+</span><span class="kw">struct </span>Value&lt;<span class="lifetime">'a</span>&gt;(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>u32);
+<span class="kw">fn </span>escape() -&gt; IUnknown {
+    <span class="kw">let </span>value = <span class="number">123</span>;
+    <span class="kw">let </span>object = ComObject::new(Value(<span class="kw-2">&amp;</span>value));
+    object.as_interface::&lt;IUnknown&gt;().to_owned()
+}</code></pre></div>
+<p>Lifetime-generic types can still refer to static data:</p>
+
+<div class="example-wrap"><pre class="rust rust-example-rendered"><code><span class="kw">use </span>windows_core::<span class="kw-2">*</span>;
+<span class="attr">#[implement]
+</span><span class="kw">struct </span>Value&lt;<span class="lifetime">'a</span>&gt;(<span class="kw-2">&amp;</span><span class="lifetime">'a </span>u32);
+<span class="kw">static </span>VALUE: u32 = <span class="number">123</span>;
+<span class="kw">let </span>object = ComObject::new(Value(<span class="kw-2">&amp;</span>VALUE));
+<span class="macro">assert_eq!</span>(<span class="kw-2">*</span>object.get().<span class="number">0</span>, <span class="number">123</span>);
+<span class="kw">let </span>interface: IUnknown = object.clone().into_interface();
+<span class="macro">assert_eq!</span>(interface, object.as_interface::&lt;IUnknown&gt;().to_owned());</code></pre></div></div></details></section></div></main></body></html>

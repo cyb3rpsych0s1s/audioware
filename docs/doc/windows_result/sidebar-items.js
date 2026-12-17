@@ -1,0 +1,1 @@
+window.SIDEBAR_ITEMS = {"struct":["BOOL","Error","HRESULT","NTSTATUS","RPC_STATUS","WIN32_ERROR"],"type":["Result"]};
