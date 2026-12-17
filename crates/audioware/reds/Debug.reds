@@ -115,7 +115,7 @@ public exec func TestVersion(game: GameInstance) {
 }
 
 public class AutoEmittersSystem extends ScriptableSystem {
-    private func OnAttach() {
+    public func OnAttach() {
         GameInstance.GetCallbackSystem().RegisterCallback(n"Input/Key", this, n"OnPressF1")
         .AddTarget(InputTarget.Key(EInputKey.IK_F1));
         GameInstance.GetCallbackSystem().RegisterCallback(n"Input/Key", this, n"OnPressF2")

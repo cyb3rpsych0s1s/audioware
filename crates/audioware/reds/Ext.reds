@@ -25,7 +25,17 @@ public native class AudioSystemExt {
     public final native func OnEmitterDies(entityID: EntityID) -> Void;
     public final native func OnEmitterIncapacitated(entityID: EntityID) -> Void;
     public final native func OnEmitterDefeated(entityID: EntityID) -> Void;
-    public final func IsValidEmitter(className: CName) -> Bool = NotEquals(className, n"PlayerPuppet") && Reflection.GetClass(className).IsA(n"gameObject");
+    public final func IsValidEmitter(className: CName) -> Bool {
+        if Equals(className, n"PlayerPuppet") { return false; }
+        // walk parents manually: Codeware's ReflectionClass.IsA cannot be declared under redscript 1.0.5 on 2.51
+        // (compiler requires const to match IScriptable.IsA, game validator rejects const on the native)
+        let cls = Reflection.GetClass(className);
+        while IsDefined(cls) {
+            if Equals(cls.GetName(), n"gameObject") { return true; }
+            cls = cls.GetParent();
+        }
+        return false;
+    }
     
     // misc
     /// debug or release build ?

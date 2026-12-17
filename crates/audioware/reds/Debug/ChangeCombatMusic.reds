@@ -88,7 +88,7 @@ public class ChangeCombatMusic extends ScriptableSystem {
             this.dynamic.Stop(tween);
         }
     }
-    private func OnDetach() -> Void {
+    public func OnDetach() -> Void {
         if IsDefined(this.dynamic) {
             this.dynamic = null;
         }
