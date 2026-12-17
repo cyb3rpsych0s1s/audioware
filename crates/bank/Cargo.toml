@@ -17,6 +17,7 @@ snafu.workspace = true
 
 [dev-dependencies]
 criterion = "0.8"
+dotenvy = "0.15"
 
 [[bench]]
 name = "prepare"

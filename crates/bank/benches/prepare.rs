@@ -4,7 +4,8 @@
 //! [Banks::new](audioware_bank::Banks::new) itself cannot run outside the game,
 //! since it registers names in the game's `CNamePool`.
 //!
-//! Point `AUDIOWARE_BENCH_MODS` to a folder containing mod folders
+//! Point `AUDIOWARE_BENCH_MODS` to a folder containing mod folders,
+//! either as an environment variable or in the workspace `.env`
 //! (defaults to the `mods` folder of the default Steam installation).
 //!
 //! `sequential` runs the exact same code on a single thread,
@@ -19,6 +20,8 @@ use criterion::{Criterion, criterion_group, criterion_main};
 const DEFAULT_MODS: &str = r"C:\Program Files (x86)\Steam\steamapps\common\Cyberpunk 2077\mods";
 
 fn mods() -> Option<Vec<Mod>> {
+    // an already set environment variable takes precedence over `.env`
+    let _ = dotenvy::dotenv();
     let root = std::env::var_os("AUDIOWARE_BENCH_MODS")
         .map(PathBuf::from)
         .unwrap_or_else(|| PathBuf::from(DEFAULT_MODS));
