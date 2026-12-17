@@ -3,7 +3,7 @@ members = ["crates/core", "crates/manifest", "crates/bank", "crates/audioware"]
 resolver = "3"
 
 [workspace.package]
-version = "1.12.2"
+version = "1.12.4"
 edition = "2024"
 rust-version = "1.100.1"
 
@@ -25,7 +25,7 @@ kira = { git = "https://github.com/Roms1383/kira", rev = "f18f97792021362dac2c98
 rayon = "1.11"
 red4ext-rs = { git = "https://github.com/Roms1383/red4ext-rs", rev = "d6b0f90c9db37798558de75b665f62d0d2177f84" }
 serde = "1.0"
-serde-saphyr = "3.1"
+serde-saphyr = { version = "3.1", default-features = false, features = ["deserialize"] }
 snafu = "0.9"
 
 [profile.dev.package.kira]

@@ -234,3 +234,7 @@ smash FROM=game_dir:
     $there = '{{ THERE }}'; \
     $here  = "{{ if HERE == "" { `Split-Path $there -Leaf` } else { HERE } }}"; \
     New-Item -Path $here -ItemType SymbolicLink -Target '{{ THERE }}'
+
+# benchmark manifests loading (env var only set for this recipe's execution)
+@bench $AUDIOWARE_BENCH_MODS=env("AUDIOWARE_BENCH_MODS", join(game_dir, "mods")):
+    cargo bench -p audioware-bank --bench prepare

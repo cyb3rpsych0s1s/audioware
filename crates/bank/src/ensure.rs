@@ -4,7 +4,7 @@
 use std::{
     collections::{HashMap, HashSet},
     hash::Hash,
-    path::{Path, PathBuf},
+    path::Path,
 };
 
 use audioware_core::With;
@@ -14,7 +14,12 @@ use kira::sound::{FromFileError, static_sound::StaticSoundData, streaming::Strea
 use red4ext_rs::types::{CName, CNamePool, Cruid};
 use snafu::ensure;
 
-use crate::SceneKey;
+use crate::{
+    SceneKey,
+    prepare::{
+        Checked, PreparedJingle, PreparedOno, PreparedSceneDialogs, PreparedUnique, PreparedVoice,
+    },
+};
 
 use super::{
     BothKey, Error, GenderKey, Id, Key, LocaleKey, SceneBothKey, SceneId, SceneLocaleKey,
@@ -407,10 +412,9 @@ pub fn ensure_store_scene_id(id: SceneId, store: &mut HashSet<SceneId>) -> Resul
 fn ensure<'a, K: PartialEq + Eq + Hash + Clone + Into<Key> + Conflictual>(
     k: &'a str,
     key: K,
-    path: PathBuf,
+    audio: Checked,
     m: &Mod,
     usage: Usage,
-    settings: Option<Settings>,
     set: &'a mut HashSet<Id>,
     map: &'a mut HashMap<K, StaticSoundData>,
     smap: &'a mut HashMap<K, Settings>,
@@ -419,18 +423,12 @@ fn ensure<'a, K: PartialEq + Eq + Hash + Clone + Into<Key> + Conflictual>(
 where
     HashSet<Id>: Conflict<K>,
 {
-    let data = ensure_valid_audio_and_settings(&path, m, usage, settings.as_ref())?
-        .map_either_with(
-            (usage, settings.as_ref().and_then(|x| x.region.clone())),
-            |ctx, data| {
-                if let (Usage::InMemory, Some(region)) = ctx {
-                    data.slice(region)
-                } else {
-                    data
-                }
-            },
-            |_, data| data,
-        );
+    let Checked {
+        file: path,
+        settings,
+        check,
+    } = audio;
+    let data = check?;
     ensure_key_no_conflict(&key, k, set)?;
     let id: Id = match usage {
         Usage::InMemory => Id::InMemory(key.clone().into(), source),
@@ -444,7 +442,8 @@ where
         ),
     };
     if usage == Usage::InMemory {
-        ensure_store_data(key, data.left().unwrap(), settings, &path, map)?;
+        let data = data.expect("in-memory audio is always kept once validated");
+        ensure_store_data(key, data, settings, &path, map)?;
     } else if let Some(settings) = settings {
         ensure_store_settings(&key, settings, smap)?;
     }
@@ -456,10 +455,9 @@ where
 #[allow(clippy::too_many_arguments)]
 fn ensure_scene<'a, K: PartialEq + Eq + Hash + Clone + Into<SceneKey> + Conflictual>(
     key: K,
-    path: PathBuf,
+    audio: Checked,
     m: &Mod,
     usage: Usage,
-    settings: Option<Settings>,
     set: &'a mut HashSet<SceneId>,
     map: &'a mut HashMap<K, StaticSoundData>,
     smap: &'a mut HashMap<K, Settings>,
@@ -468,18 +466,12 @@ where
     HashSet<SceneId>: Conflict<K>,
     SceneKey: From<K>,
 {
-    let data = ensure_valid_audio_and_settings(&path, m, usage, settings.as_ref())?
-        .map_either_with(
-            (usage, settings.as_ref().and_then(|x| x.region.clone())),
-            |ctx, data| {
-                if let (Usage::InMemory, Some(region)) = ctx {
-                    data.slice(region)
-                } else {
-                    data
-                }
-            },
-            |_, data| data,
-        );
+    let Checked {
+        file: path,
+        settings,
+        check,
+    } = audio;
+    let data = check?;
     let id: SceneId = match usage {
         Usage::InMemory => SceneId::InMemory(key.clone().into()),
         Usage::OnDemand => SceneId::OnDemand(crate::Usage::Static(
@@ -492,7 +484,8 @@ where
         )),
     };
     if usage == Usage::InMemory {
-        ensure_store_scene_data(key, data.left().unwrap(), settings, &path, map)?;
+        let data = data.expect("in-memory audio is always kept once validated");
+        ensure_store_scene_data(key, data, settings, &path, map)?;
     } else if let Some(settings) = settings {
         ensure_store_settings(&key, settings, smap)?;
     }
@@ -503,32 +496,18 @@ where
 /// Ensure [Sfx] guarantees are upheld.
 pub fn ensure_sfx<'a>(
     k: &'a str,
-    v: Sfx,
+    v: PreparedUnique,
     m: &Mod,
     set: &'a mut HashSet<Id>,
     map: &'a mut HashMap<UniqueKey, StaticSoundData>,
     smap: &'a mut HashMap<UniqueKey, Settings>,
 ) -> Result<(), Error> {
     let existed = ensure_key_unique_or_inserted(k)?;
-    let UsableAudio {
-        audio: Audio { file, settings },
-        usage,
-    } = v.into();
+    let PreparedUnique { usage, audio } = v;
     let c_string = std::ffi::CString::new(k)?;
     let cname = CName::new(k);
     let key = UniqueKey(cname);
-    ensure(
-        k,
-        key,
-        file,
-        m,
-        usage.unwrap_or(Usage::InMemory),
-        settings,
-        set,
-        map,
-        smap,
-        Source::Sfx,
-    )?;
+    ensure(k, key, audio, m, usage, set, map, smap, Source::Sfx)?;
 
     if !existed {
         CNamePool::add_cstr(&c_string);
@@ -539,31 +518,20 @@ pub fn ensure_sfx<'a>(
 /// Ensure [Ono] guarantees are upheld.
 pub fn ensure_ono<'a>(
     k: &'a str,
-    v: Ono,
+    v: PreparedOno,
     m: &Mod,
     set: &'a mut HashSet<Id>,
     map: &'a mut HashMap<GenderKey, StaticSoundData>,
     smap: &'a mut HashMap<GenderKey, Settings>,
 ) -> Result<(), Error> {
     let existed = ensure_key_unique_or_inserted(k)?;
-    let (usage, genders) = v.into();
+    let PreparedOno { usage, genders } = v;
     let c_string = std::ffi::CString::new(k)?;
     let cname = CName::new(k);
     let mut key: GenderKey;
-    for (gender, Audio { file, settings }) in genders {
+    for (gender, audio) in genders {
         key = GenderKey(cname, gender);
-        ensure(
-            k,
-            key,
-            file,
-            m,
-            usage,
-            settings.clone(),
-            set,
-            map,
-            smap,
-            Source::Ono,
-        )?;
+        ensure(k, key, audio, m, usage, set, map, smap, Source::Ono)?;
     }
 
     if !existed {
@@ -576,7 +544,7 @@ pub fn ensure_ono<'a>(
 #[allow(clippy::too_many_arguments)]
 pub fn ensure_voice<'a>(
     k: &'a str,
-    v: Voice,
+    v: PreparedVoice,
     m: &Mod,
     set: &'a mut HashSet<Id>,
     simple: &'a mut HashMap<LocaleKey, StaticSoundData>,
@@ -587,14 +555,13 @@ pub fn ensure_voice<'a>(
     complex_settings: &'a mut HashMap<BothKey, Settings>,
 ) -> Result<(), Error> {
     let mut existed = false;
-    let v: AnyVoice = v.into();
     let c_string = std::ffi::CString::new(k)?;
     let cname = CName::new(k);
     let mut simple_key: LocaleKey;
     let mut complex_key: BothKey;
     match v {
         Either::Left((aud, usage, subs)) => {
-            for (locale, Audio { file, settings }) in aud {
+            for (locale, audio) in aud {
                 existed = existed || ensure_localized_key_unique_or_inserted(set, k, locale)?;
                 simple_key = LocaleKey(cname, locale);
                 if let Some(subs) = subs.as_ref().and_then(|x| x.get(&locale)) {
@@ -607,10 +574,9 @@ pub fn ensure_voice<'a>(
                 ensure(
                     k,
                     simple_key,
-                    file,
+                    audio,
                     m,
                     usage,
-                    settings.clone(),
                     set,
                     simple,
                     simple_settings,
@@ -621,7 +587,7 @@ pub fn ensure_voice<'a>(
         Either::Right((aud, usage, subs)) => {
             for (locale, genders) in aud {
                 existed = existed || ensure_localized_key_unique_or_inserted(set, k, locale)?;
-                for (gender, Audio { file, settings }) in genders {
+                for (gender, audio) in genders {
                     complex_key = BothKey(cname, locale, gender);
                     if let Some(subs) = subs.as_ref().and_then(|x| x.get(&locale)) {
                         ensure_store_subtitle::<BothKey>(
@@ -637,10 +603,9 @@ pub fn ensure_voice<'a>(
                     ensure(
                         k,
                         complex_key,
-                        file,
+                        audio,
                         m,
                         usage,
-                        settings.clone(),
                         set,
                         complex,
                         complex_settings,
@@ -660,32 +625,18 @@ pub fn ensure_voice<'a>(
 /// Ensure [Music] guarantees are upheld.
 pub fn ensure_music<'a>(
     k: &'a str,
-    v: Music,
+    v: PreparedUnique,
     m: &Mod,
     set: &'a mut HashSet<Id>,
     map: &'a mut HashMap<UniqueKey, StaticSoundData>,
     smap: &'a mut HashMap<UniqueKey, Settings>,
 ) -> Result<(), Error> {
     let existed = ensure_key_unique_or_inserted(k)?;
-    let UsableAudio {
-        audio: Audio { file, settings },
-        usage,
-    } = v.into();
+    let PreparedUnique { usage, audio } = v;
     let c_string = std::ffi::CString::new(k)?;
     let cname = CName::new(k);
     let key = UniqueKey(cname);
-    ensure(
-        k,
-        key,
-        file,
-        m,
-        usage.unwrap_or(Usage::Streaming),
-        settings,
-        set,
-        map,
-        smap,
-        Source::Music,
-    )?;
+    ensure(k, key, audio, m, usage, set, map, smap, Source::Music)?;
 
     if !existed {
         CNamePool::add_cstr(&c_string);
@@ -696,20 +647,18 @@ pub fn ensure_music<'a>(
 #[doc(hidden)]
 pub fn ensure_jingles<'a>(
     k: &'a str,
-    v: Jingle,
+    v: PreparedJingle,
     m: &Mod,
     set: &'a mut HashSet<Id>,
     smap: &'a mut HashMap<UniqueKey, Settings>,
 ) -> Result<(), Error> {
     let existed = ensure_key_unique_or_inserted(k)?;
-    let Audio { file, settings } = (&v).into();
-    ensure_valid_audio_with_settings_and_captions(
-        &file,
-        m,
-        Usage::Streaming,
-        settings.as_ref(),
-        v.captions(),
-    )?;
+    let PreparedJingle {
+        file,
+        settings,
+        check,
+    } = v;
+    check?;
     let c_string = std::ffi::CString::new(k)?;
     let cname = CName::new(k);
     let key = UniqueKey(cname);
@@ -733,7 +682,7 @@ pub fn ensure_jingles<'a>(
 #[allow(clippy::too_many_arguments)]
 pub fn ensure_scene_dialogs<'a>(
     k: i64,
-    v: SceneDialogs,
+    v: PreparedSceneDialogs,
     m: &Mod,
     set: &'a mut HashSet<SceneId>,
     single: &'a mut HashMap<SceneLocaleKey, StaticSoundData>,
@@ -744,23 +693,15 @@ pub fn ensure_scene_dialogs<'a>(
     let mut errors = Vec::with_capacity(10);
     let mut locale_key: SceneLocaleKey;
     let mut both_key: SceneBothKey;
-    let v: AnySceneDialog = v.into();
     let cruid = Cruid::from(k);
     match v {
         Either::Left((aud, usage)) => {
-            for (locale, Audio { file, settings }) in aud {
+            for (locale, audio) in aud {
                 locale_key = SceneLocaleKey(cruid, locale);
                 ensure_scene_key_no_conflict(&locale_key, &(k, locale), set)?;
-                if let Err(e) = ensure_scene(
-                    locale_key,
-                    file,
-                    m,
-                    usage,
-                    settings,
-                    set,
-                    single,
-                    single_settings,
-                ) {
+                if let Err(e) =
+                    ensure_scene(locale_key, audio, m, usage, set, single, single_settings)
+                {
                     errors.push(e);
                     continue;
                 }
@@ -770,7 +711,7 @@ pub fn ensure_scene_dialogs<'a>(
             let mut checked_conflict;
             'outer: for (locale, genders) in aud {
                 checked_conflict = false;
-                for (gender, Audio { file, settings }) in genders {
+                for (gender, audio) in genders {
                     both_key = SceneBothKey(Cruid::from(k), locale, gender);
                     // only check once per pair, otherwise gender will conflict with each other
                     if !checked_conflict {
@@ -781,7 +722,7 @@ pub fn ensure_scene_dialogs<'a>(
                         checked_conflict = true;
                     }
                     if let Err(e) =
-                        ensure_scene(both_key, file, m, usage, settings, set, dual, dual_settings)
+                        ensure_scene(both_key, audio, m, usage, set, dual, dual_settings)
                     {
                         errors.push(e);
                         // other gender might already have been added

@@ -7,15 +7,12 @@ use std::{
 
 use audioware_core::{AudioDuration, With};
 use audioware_manifest::{
-    Depot, DialogLine, Locale, Manifest, Mod, PlayerGender, R6Audioware, REDmod, Settings,
-    SpokenLocale,
-    error::{CannotParseManifest, CannotReadManifest},
+    Depot, DialogLine, Locale, Mod, PlayerGender, R6Audioware, REDmod, Settings, SpokenLocale,
 };
 use either::Either;
 use ensure::*;
 use kira::sound::static_sound::StaticSoundData;
 use red4ext_rs::types::{CName, Cruid};
-use snafu::ResultExt;
 
 pub mod conflict;
 mod ensure;
@@ -23,6 +20,8 @@ pub mod error;
 pub use error::Error;
 mod id;
 mod key;
+#[doc(hidden)]
+pub mod prepare;
 mod scene_id;
 mod scene_key;
 pub use id::*;
@@ -155,8 +154,6 @@ impl Banks {
     pub fn new() -> (Self, Initialization) {
         let since = Instant::now();
 
-        let mut file: Vec<u8>;
-        let mut manifest: Manifest;
         let (mods, mut errors) = Self::mods();
         let mut scene_errors = Vec::with_capacity(30);
 
@@ -177,147 +174,113 @@ impl Banks {
         let mut single_scene_dialogs_settings: HashMap<SceneLocaleKey, Settings> = HashMap::new();
         let mut dual_scene_dialogs_settings: HashMap<SceneBothKey, Settings> = HashMap::new();
 
-        for m in mods {
-            let paths = m.manifests_paths();
-            for ref path in paths {
-                file = match std::fs::read(path).context(CannotReadManifest {
-                    manifest: path.display().to_string(),
-                }) {
+        // pool-free and order-independent: read, parse and validate audio in parallel
+        let prepared = prepare::prepare_mods(mods.as_slice());
+
+        // order-dependent: commit sequentially, in the exact same order as before
+        for (m, manifests) in prepared {
+            for manifest in manifests {
+                let manifest = match manifest {
                     Ok(x) => x,
                     Err(e) => {
-                        errors.push(e.into());
+                        errors.push(e);
                         continue;
                     }
                 };
-                match serde_saphyr::from_slice::<Manifest>(file.as_slice()).context(
-                    CannotParseManifest {
-                        manifest: path.display().to_string(),
-                    },
-                ) {
-                    Ok(x) => {
-                        manifest = x;
-                    }
-                    Err(e) => {
-                        errors.push(e.into());
-                        continue;
-                    }
-                };
-                if let Err(e) = ensure_manifest_no_duplicates(&manifest) {
-                    errors.push(e);
-                    continue;
-                }
-                if let Some(sfx) = manifest.sfx {
-                    for (key, value) in sfx {
-                        match ensure_sfx(
-                            key.as_str(),
-                            value,
-                            &m,
-                            &mut ids,
-                            &mut uniques,
-                            &mut unique_settings,
-                        ) {
-                            Ok(x) => x,
-                            Err(e) => {
-                                errors.push(e);
-                                continue;
-                            }
+                for (key, value) in manifest.sfx {
+                    match ensure_sfx(
+                        key.as_str(),
+                        value,
+                        m,
+                        &mut ids,
+                        &mut uniques,
+                        &mut unique_settings,
+                    ) {
+                        Ok(x) => x,
+                        Err(e) => {
+                            errors.push(e);
+                            continue;
                         }
                     }
                 }
-                if let Some(onos) = manifest.onos {
-                    for (key, value) in onos {
-                        match ensure_ono(
-                            key.as_str(),
-                            value,
-                            &m,
-                            &mut ids,
-                            &mut genders,
-                            &mut gender_settings,
-                        ) {
-                            Ok(x) => x,
-                            Err(e) => {
-                                errors.push(e);
-                                continue;
-                            }
-                        };
-                    }
+                for (key, value) in manifest.onos {
+                    match ensure_ono(
+                        key.as_str(),
+                        value,
+                        m,
+                        &mut ids,
+                        &mut genders,
+                        &mut gender_settings,
+                    ) {
+                        Ok(x) => x,
+                        Err(e) => {
+                            errors.push(e);
+                            continue;
+                        }
+                    };
                 }
-                if let Some(voices) = manifest.voices {
-                    for (key, value) in voices {
-                        match ensure_voice(
-                            key.as_str(),
-                            value,
-                            &m,
-                            &mut ids,
-                            &mut single_voices,
-                            &mut dual_voices,
-                            &mut single_subs,
-                            &mut dual_subs,
-                            &mut single_settings,
-                            &mut dual_settings,
-                        ) {
-                            Ok(x) => x,
-                            Err(e) => {
-                                errors.push(e);
-                                continue;
-                            }
-                        };
-                    }
+                for (key, value) in manifest.voices {
+                    match ensure_voice(
+                        key.as_str(),
+                        value,
+                        m,
+                        &mut ids,
+                        &mut single_voices,
+                        &mut dual_voices,
+                        &mut single_subs,
+                        &mut dual_subs,
+                        &mut single_settings,
+                        &mut dual_settings,
+                    ) {
+                        Ok(x) => x,
+                        Err(e) => {
+                            errors.push(e);
+                            continue;
+                        }
+                    };
                 }
-                if let Some(music) = manifest.music {
-                    for (key, value) in music {
-                        match ensure_music(
-                            key.as_str(),
-                            value,
-                            &m,
-                            &mut ids,
-                            &mut uniques,
-                            &mut unique_settings,
-                        ) {
-                            Ok(x) => x,
-                            Err(e) => {
-                                errors.push(e);
-                                continue;
-                            }
-                        };
-                    }
+                for (key, value) in manifest.music {
+                    match ensure_music(
+                        key.as_str(),
+                        value,
+                        m,
+                        &mut ids,
+                        &mut uniques,
+                        &mut unique_settings,
+                    ) {
+                        Ok(x) => x,
+                        Err(e) => {
+                            errors.push(e);
+                            continue;
+                        }
+                    };
                 }
-                if let Some(jingles) = manifest.jingles {
-                    for (key, value) in jingles {
-                        match ensure_jingles(
-                            key.as_str(),
-                            value,
-                            &m,
-                            &mut ids,
-                            &mut unique_settings,
-                        ) {
-                            Ok(x) => x,
-                            Err(e) => {
-                                errors.push(e);
-                                continue;
-                            }
-                        };
-                    }
+                for (key, value) in manifest.jingles {
+                    match ensure_jingles(key.as_str(), value, m, &mut ids, &mut unique_settings) {
+                        Ok(x) => x,
+                        Err(e) => {
+                            errors.push(e);
+                            continue;
+                        }
+                    };
                 }
-                if let Some(scene_dialogs) = manifest.scene_dialogs {
-                    for (key, value) in scene_dialogs {
-                        match ensure_scene_dialogs(
-                            key as i64,
-                            value,
-                            &m,
-                            &mut scene_ids,
-                            &mut single_scene_dialogs,
-                            &mut dual_scene_dialogs,
-                            &mut single_scene_dialogs_settings,
-                            &mut dual_scene_dialogs_settings,
-                        ) {
-                            Ok(x) => x,
-                            Err(e) => {
-                                scene_errors.push(e);
-                                continue;
-                            }
-                        };
-                    }
+                for (key, value) in manifest.scene_dialogs {
+                    match ensure_scene_dialogs(
+                        key as i64,
+                        value,
+                        m,
+                        &mut scene_ids,
+                        &mut single_scene_dialogs,
+                        &mut dual_scene_dialogs,
+                        &mut single_scene_dialogs_settings,
+                        &mut dual_scene_dialogs_settings,
+                    ) {
+                        Ok(x) => x,
+                        Err(e) => {
+                            scene_errors.push(e);
+                            continue;
+                        }
+                    };
                 }
             }
         }
